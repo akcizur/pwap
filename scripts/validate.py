@@ -40,7 +40,7 @@ for icon in manifest.get("icons", []):
         continue
     if icon_path.suffix.lower() == ".png":
         data = icon_path.read_bytes()
-        if len(data) < 24 or data[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+        if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
             errors.append(f"Invalid PNG icon: {src}")
             continue
         width, height = struct.unpack(">II", data[16:24])
