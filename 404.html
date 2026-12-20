@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Workspace</title>
+  <script>
+    (function () {
+      var base = new URL('./', location.href);
+      base.hash = location.hash || '#/bookmarks';
+      location.replace(base.href);
+    })();
+  </script>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: #0a0a0a; color: #f5f5f5; font: 14px/1.5 system-ui, sans-serif; text-align: center; }
+    a { color: #93c5fd; }
+  </style>
+</head>
+<body><p>Redirecting to <a href="./">Workspace</a>…</p></body>
+</html>
