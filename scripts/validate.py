@@ -62,6 +62,12 @@ ux_contracts = (
     "env(safe-area-inset-bottom)",
     "body:has(#globalSearch:focus) .layout",
     "grid-template-columns: minmax(190px,1.1fr) minmax(0,1fr) auto",
+    'id="itemPage"',
+    "openItemPage('detail'",
+    "data-page-edit",
+    "data-page-cancel",
+    "history.state.itemPage",
+    "main.item-page-open",
 )
 for required in ux_contracts:
     if required not in index_html:
@@ -72,6 +78,10 @@ if "view: 'list'" not in index_html or "state.view = stored ? stored.view : 'lis
     errors.append("index.html: compact list must be the default view.")
 if ".items-grid:not(.list-view)" not in index_html:
     errors.append("index.html: optional grid view styling is missing.")
+if "openModal('itemModal')" in index_html:
+    errors.append("index.html: item details and editor must not open the item modal.")
+if "replaceItemPage('detail'" not in index_html:
+    errors.append("index.html: saving an item must return to its in-page detail view.")
 
 style_match = re.search(r"<style>(.*?)</style>", index_html, re.S)
 if not style_match:
@@ -131,7 +141,7 @@ if "workspace.v1" not in index_html:
     errors.append("The established localStorage key is missing; existing user data may not migrate.")
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-if "workspace-v8" not in sw:
+if "workspace-v9" not in sw:
     errors.append("Service-worker cache version was not bumped.")
 for asset in ("./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"):
     if asset not in sw:
