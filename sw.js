@@ -1,8 +1,9 @@
-/* Workspace service worker. Network-first keeps deployments fresh; cache is the offline safety net. */
-const CACHE_NAME = 'workspace-v6';
+/* Workspace service worker. Network-first navigation with an offline app-shell fallback. */
+const CACHE_NAME = 'workspace-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './404.html',
   './manifest.json',
   './favicon.svg',
   './icon-192.png',
@@ -11,23 +12,29 @@ const CORE_ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
-      .catch((error) => console.warn('Workspace precache was partial:', error))
-  );
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(CORE_ASSETS.map(async (asset) => {
+      try {
+        const response = await fetch(asset, { cache: 'reload' });
+        if (response && response.ok) await cache.put(asset, response);
+        else console.warn('Workspace asset was not precached:', asset, response && response.status);
+      } catch (error) {
+        console.warn('Workspace asset precache failed:', asset, error);
+      }
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((key) => key.startsWith('workspace-') && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter((key) => key.startsWith('workspace-') && key !== CACHE_NAME)
+      .map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
@@ -37,36 +44,48 @@ self.addEventListener('fetch', (event) => {
   if (requestUrl.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).then((response) => {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
         if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
         }
         return response;
-      }).catch(async () => {
-        const cachedPage = await caches.match(request);
-        return cachedPage || await caches.match('./index.html') || new Response('Offline', {
-          status: 503, statusText: 'Offline',
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        });
-      })
-    );
+      } catch (error) {
+        return await caches.match(request)
+          || await caches.match('./index.html')
+          || new Response('Workspace is offline and the app shell is not cached yet.', {
+            status: 503,
+            statusText: 'Offline',
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+      }
+    })());
     return;
   }
 
-  event.respondWith(caches.match(request).then((cached) => {
-    const network = fetch(request).then((response) => {
+  event.respondWith((async () => {
+    const cached = await caches.match(request);
+    const refresh = fetch(request).then(async (response) => {
       if (response && response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
       }
       return response;
     });
-    if (cached) { network.catch(() => {}); return cached; }
-    return network.catch(() => new Response('Offline', {
-      status: 503, statusText: 'Offline',
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-    }));
-  }));
+    if (cached) {
+      refresh.catch(() => {});
+      return cached;
+    }
+    try {
+      return await refresh;
+    } catch (error) {
+      return new Response('Workspace asset unavailable offline.', {
+        status: 503,
+        statusText: 'Offline',
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    }
+  })());
 });

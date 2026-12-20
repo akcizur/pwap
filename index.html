@@ -338,6 +338,14 @@ main { min-width: 0; padding: 26px 28px 56px; }
 .offline-banner svg { flex: 0 0 auto; }
 #installBtn { flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) { .offline-banner { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -547,6 +555,7 @@ main { min-width: 0; padding: 26px 28px 56px; }
       'confirm.cancel': 'Cancel', 'confirm.ok': 'Delete',
       'confirm.reset.title': 'Reset workspace', 'confirm.reset.text': 'Reset the workspace? This clears all items.',
       'confirm.reset.ok': 'Reset',
+      'toast.storage.error': 'Saving failed. Export your data and free up browser storage.',
       'search.empty': 'No results for "{q}"', 'search.label': 'Search results',
       'palette.items': 'Items', 'palette.actions': 'Actions',
       'palette.empty.hint': 'Type to search, or pick an action',
@@ -637,6 +646,7 @@ main { min-width: 0; padding: 26px 28px 56px; }
       'confirm.cancel': 'Zrušit', 'confirm.ok': 'Smazat',
       'confirm.reset.title': 'Resetovat workspace', 'confirm.reset.text': 'Resetovat workspace? Tím se vymažou všechny položky.',
       'confirm.reset.ok': 'Resetovat',
+      'toast.storage.error': 'Uložení selhalo. Exportujte data a uvolněte místo v úložišti.',
       'search.empty': 'Žádné výsledky pro "{q}"', 'search.label': 'Výsledky hledání',
       'palette.items': 'Položky', 'palette.actions': 'Akce',
       'palette.empty.hint': 'Pište pro hledání, nebo vyberte akci',
@@ -674,7 +684,7 @@ main { min-width: 0; padding: 26px 28px 56px; }
      CONFIG
      ============================================================ */
   const STORAGE_KEY = 'workspace.v1';
-  const DATA_VERSION = 2;
+  const DATA_VERSION = 3;
   const CATEGORY_ORDER = ['bookmarks', 'prompts', 'skills', 'apps'];
 
   const CATEGORIES = {
@@ -810,7 +820,9 @@ main { min-width: 0; padding: 26px 28px 56px; }
     favOnly: false,
     toastTimer: null,
     palette: { matches: [], index: -1 },
-    focusStack: []
+    focusStack: [],
+    initialized: false,
+    storageWarningShown: false
   };
 
   const undoHistory = {
@@ -921,21 +933,66 @@ main { min-width: 0; padding: 26px 28px 56px; }
      ============================================================ */
   const normalizeItems = (source) => {
     const out = { bookmarks: [], prompts: [], skills: [], apps: [] };
+    const cleanText = (item, key, max = 4000) => {
+      const value = item && item[key];
+      if (typeof value === 'string') return value.trim().slice(0, max);
+      if (typeof value === 'number' && Number.isFinite(value)) return String(value).slice(0, max);
+      return '';
+    };
     CATEGORY_ORDER.forEach((cat) => {
-      const list = Array.isArray(source && source[cat]) ? source[cat] : [];
+      const list = Array.isArray(source && source[cat]) ? source[cat].slice(0, 1000) : [];
       const usedIds = new Set();
       out[cat] = list
         .filter((item) => item && typeof item === 'object' && !Array.isArray(item))
         .map((item) => {
-          let id = (typeof item.id === 'string' && item.id.trim()) ? item.id.trim() : uid();
+          let id = cleanText(item, 'id', 100) || uid();
           if (usedIds.has(id)) id = uid();
           usedIds.add(id);
-          return {
-            ...item,
+          const tags = Array.isArray(item.tags)
+            ? [...new Set(item.tags
+                .filter((tag) => typeof tag === 'string')
+                .map((tag) => tag.trim().slice(0, 80))
+                .filter(Boolean))].slice(0, 40)
+            : [];
+          const created = Number(item.createdAt);
+          const common = {
             id,
-            tags: Array.isArray(item.tags) ? item.tags.filter((tag) => typeof tag === 'string') : [],
-            favorite: Boolean(item.favorite),
-            createdAt: Number.isFinite(item.createdAt) ? item.createdAt : Date.now()
+            tags,
+            favorite: item.favorite === true || item.favorite === 1,
+            createdAt: Number.isFinite(created) && created > 0
+              ? Math.min(created, Date.now() + 86400000)
+              : Date.now()
+          };
+          if (cat === 'bookmarks') return {
+            ...common,
+            title: cleanText(item, 'title', 240) || 'Untitled',
+            url: safeHttpUrl(cleanText(item, 'url', 2048)),
+            description: cleanText(item, 'description', 4000),
+            category: cleanText(item, 'category', 80)
+          };
+          if (cat === 'prompts') return {
+            ...common,
+            title: cleanText(item, 'title', 240) || 'Untitled',
+            description: cleanText(item, 'description', 4000),
+            content: cleanText(item, 'content', 30000),
+            model: cleanText(item, 'model', 100)
+          };
+          if (cat === 'skills') return {
+            ...common,
+            name: cleanText(item, 'name', 240) || 'Untitled',
+            description: cleanText(item, 'description', 4000),
+            content: cleanText(item, 'content', 30000),
+            category: cleanText(item, 'category', 80),
+            status: cleanText(item, 'status', 40)
+          };
+          return {
+            ...common,
+            name: cleanText(item, 'name', 240) || 'Untitled',
+            url: safeHttpUrl(cleanText(item, 'url', 2048)),
+            description: cleanText(item, 'description', 4000),
+            icon: cleanText(item, 'icon', 24),
+            category: cleanText(item, 'category', 80),
+            pricing: cleanText(item, 'pricing', 40)
           };
         });
     });
@@ -957,8 +1014,8 @@ main { min-width: 0; padding: 26px 28px 56px; }
       if (!candidate || typeof candidate !== 'object') return;
       defaults[cat] = {
         sort: validSorts.has(candidate.sort) ? candidate.sort : 'newest',
-        query: typeof candidate.query === 'string' ? candidate.query : '',
-        favOnly: Boolean(candidate.favOnly)
+        query: typeof candidate.query === 'string' ? candidate.query.trim().slice(0, 160) : '',
+        favOnly: candidate.favOnly === true
       };
     });
     return defaults;
@@ -969,17 +1026,19 @@ main { min-width: 0; padding: 26px 28px 56px; }
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return null;
-      if (parsed.items && typeof parsed.items === 'object') {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      if (parsed.items && typeof parsed.items === 'object' && !Array.isArray(parsed.items)) {
+        const preferences = parsed.preferences && typeof parsed.preferences === 'object'
+          ? parsed.preferences : parsed;
         return {
           items: normalizeItems(parsed.items),
-          lang: parsed.lang === 'cs' ? 'cs' : 'en',
-          theme: parsed.theme === 'light' ? 'light' : 'dark',
-          view: parsed.view === 'list' ? 'list' : 'grid',
-          catFilters: normalizeFilters(parsed.catFilters)
+          lang: preferences.lang === 'cs' ? 'cs' : 'en',
+          theme: preferences.theme === 'light' ? 'light' : 'dark',
+          view: preferences.view === 'list' ? 'list' : 'grid',
+          catFilters: normalizeFilters(preferences.catFilters)
         };
       }
-      if (parsed.bookmarks || parsed.prompts || parsed.skills || parsed.apps) {
+      if (CATEGORY_ORDER.some((cat) => Array.isArray(parsed[cat]))) {
         return { items: normalizeItems(parsed), lang: 'en', theme: 'dark', view: 'grid', catFilters: defaultFilters() };
       }
       return null;
@@ -999,8 +1058,15 @@ main { min-width: 0; padding: 26px 28px 56px; }
         view: state.view,
         catFilters: state.catFilters
       }));
+      state.storageWarningShown = false;
+      return true;
     } catch (error) {
       console.warn('Could not save workspace storage', error);
+      if (state.initialized && !state.storageWarningShown) {
+        state.storageWarningShown = true;
+        toast(t('toast.storage.error'));
+      }
+      return false;
     }
   };
 
@@ -1545,11 +1611,21 @@ main { min-width: 0; padding: 26px 28px 56px; }
     const results = [];
     CATEGORY_ORDER.forEach((cat) => {
       (state.items[cat] || []).forEach((item) => {
-        const title = titleOf(cat, item);
-        const hay = [title, descOf(item), item.url || '', item.content || '', (item.tags || []).join(' '), item.category || ''].join(' ').toLowerCase();
-        if (fuzzyMatch(q, title) || hay.includes(q)) {
-          const m = fuzzyMatch(q, title);
-          results.push({ cat, item, score: m ? m.score : 1 });
+        const fields = [
+          titleOf(cat, item),
+          descOf(item),
+          item.url || '',
+          item.content || '',
+          (item.tags || []).join(' '),
+          item.category || '',
+          item.model || '',
+          item.status || ''
+        ].filter((value) => typeof value === 'string' && value);
+        const matches = fields.map((value) => fuzzyMatch(q, value)).filter(Boolean);
+        if (matches.length) {
+          const titleMatch = fuzzyMatch(q, titleOf(cat, item));
+          const score = Math.max(...matches.map((match) => match.score)) + (titleMatch ? 40 : 0);
+          results.push({ cat, item, score });
         }
       });
     });
@@ -1569,13 +1645,18 @@ main { min-width: 0; padding: 26px 28px 56px; }
 
   const setPaletteIndex = (index) => {
     const items = getPaletteItems();
-    if (!items.length) return;
+    if (!items.length) {
+      state.palette.index = -1;
+      $('globalSearch').removeAttribute('aria-activedescendant');
+      return;
+    }
     state.palette.index = (index + items.length) % items.length;
     items.forEach((el, i) => el.classList.toggle('is-active', i === state.palette.index));
     const active = items[state.palette.index];
     if (active) {
       active.scrollIntoView({ block: 'nearest' });
-      $('globalSearch').setAttribute('aria-activedescendant', active.id || '');
+      if (active.id) $('globalSearch').setAttribute('aria-activedescendant', active.id);
+      else $('globalSearch').removeAttribute('aria-activedescendant');
     }
   };
 
@@ -1609,7 +1690,7 @@ main { min-width: 0; padding: 26px 28px 56px; }
       Object.entries(groups).forEach(([g, cmds]) => {
         html += `<div class="palette-group"><div class="palette-group-label">${escapeHtml(g)}</div>`;
         cmds.forEach((cmd) => {
-          html += `<button class="palette-item" type="button" role="option" data-cmd="${cmd.id}" id="palette-${cmd.id}"><span class="palette-icon">${svg(cmd.icon)}</span><span class="palette-label">${escapeHtml(t(cmd.labelKey))}</span></button>`;
+          html += `<button class="palette-item" type="button" role="option" data-cmd="${cmd.id}" id="palette-command-${cmd.id}"><span class="palette-icon">${svg(cmd.icon)}</span><span class="palette-label">${escapeHtml(t(cmd.labelKey))}</span></button>`;
         });
         html += `</div>`;
       });
@@ -1638,7 +1719,7 @@ main { min-width: 0; padding: 26px 28px 56px; }
       html += `<div class="palette-group"><div class="palette-group-label">${escapeHtml(t('palette.actions'))}</div>`;
       matchingCommands.forEach((cmd) => {
         const label = t(cmd.labelKey);
-        html += `<button class="palette-item" type="button" role="option" data-cmd="${cmd.id}"><span class="palette-icon">${svg(cmd.icon)}</span><span class="palette-label">${fuzzyHighlight(query, label)}</span></button>`;
+        html += `<button class="palette-item" type="button" role="option" data-cmd="${cmd.id}" id="palette-command-${cmd.id}"><span class="palette-icon">${svg(cmd.icon)}</span><span class="palette-label">${fuzzyHighlight(query, label)}</span></button>`;
       });
       html += `</div>`;
     }
@@ -1692,27 +1773,91 @@ main { min-width: 0; padding: 26px 28px 56px; }
      EXPORT / IMPORT / RESET / SAMPLE
      ============================================================ */
   const exportJSON = () => {
-    const blob = new Blob([JSON.stringify(state.items, null, 2)], { type: 'application/json' });
+    saveCurrentFilter();
+    const backup = {
+      format: 'workspace-backup',
+      version: DATA_VERSION,
+      exportedAt: new Date().toISOString(),
+      items: state.items,
+      preferences: {
+        lang: state.lang,
+        theme: state.theme,
+        view: state.view,
+        catFilters: state.catFilters
+      }
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `workspace-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(a); a.click(); a.remove();
-    URL.revokeObjectURL(url);
+    a.download = `workspace-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast(t('toast.exported'));
   };
 
   const importJSON = (file) => {
+    const maxBytes = 5 * 1024 * 1024;
+    if (!file || file.size > maxBytes) {
+      toast(state.lang === 'cs'
+        ? 'Soubor je příliš velký. Limit importu je 5 MB.'
+        : 'File is too large. The import limit is 5 MB.');
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result));
-        undoHistory.push();
-        state.items = normalizeItems(parsed.items || parsed);
-        saveToStorage();
-        renderAll();
-        toast(t('toast.imported'));
-      } catch (error) { toast(t('toast.invalid.json')); }
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid backup');
+        const sourceItems = parsed.items && typeof parsed.items === 'object' && !Array.isArray(parsed.items)
+          ? parsed.items : parsed;
+        if (!CATEGORY_ORDER.some((cat) => Array.isArray(sourceItems[cat]))) throw new Error('Missing categories');
+
+        const invalidUrlCount = ['bookmarks', 'apps'].reduce((sum, cat) => {
+          const list = Array.isArray(sourceItems[cat]) ? sourceItems[cat] : [];
+          return sum + list.filter((item) => item && item.url && !safeHttpUrl(item.url)).length;
+        }, 0);
+        const nextItems = normalizeItems(sourceItems);
+        const itemCount = CATEGORY_ORDER.reduce((sum, cat) => sum + nextItems[cat].length, 0);
+        const preferences = parsed.preferences && typeof parsed.preferences === 'object'
+          ? parsed.preferences : parsed;
+        const hasPreferences = ['lang', 'theme', 'view', 'catFilters'].some((key) => key in preferences);
+
+        showConfirm({
+          title: state.lang === 'cs' ? 'Importovat zálohu' : 'Import workspace backup',
+          text: state.lang === 'cs'
+            ? `Nahradit současná data ${itemCount} importovanými položkami? Akci lze vrátit pomocí Ctrl+Z.`
+            : `Replace current workspace data with ${itemCount} imported items? You can undo the data change with Ctrl+Z.`,
+          okText: state.lang === 'cs' ? 'Importovat' : 'Import',
+          danger: false,
+          onOk: () => {
+            undoHistory.push();
+            state.items = nextItems;
+            if (hasPreferences) {
+              state.lang = preferences.lang === 'cs' ? 'cs' : 'en';
+              state.theme = preferences.theme === 'light' ? 'light' : 'dark';
+              state.view = preferences.view === 'list' ? 'list' : 'grid';
+              state.catFilters = normalizeFilters(preferences.catFilters);
+            }
+            loadFilter(state.current);
+            syncToolbarUI();
+            saveToStorage();
+            applyLang();
+            if (invalidUrlCount) {
+              toast(state.lang === 'cs'
+                ? `Import hotov. ${invalidUrlCount} neplatných URL bylo odstraněno.`
+                : `Import complete. ${invalidUrlCount} invalid URLs were removed.`);
+            } else {
+              toast(t('toast.imported'));
+            }
+          }
+        });
+      } catch (error) {
+        console.warn('Workspace import rejected:', error);
+        toast(t('toast.invalid.json'));
+      }
     };
     reader.onerror = () => toast(t('toast.read.error'));
     reader.readAsText(file);
@@ -2062,9 +2207,36 @@ main { min-width: 0; padding: 26px 28px 56px; }
 
     applyTheme();
     applyLang();
+    state.initialized = true;
   };
 
   init();
+
+  window.addEventListener('storage', (event) => {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    const latest = loadFromStorage();
+    if (latest) {
+      state.items = latest.items;
+      state.lang = latest.lang;
+      state.theme = latest.theme;
+      state.view = latest.view;
+      state.catFilters = latest.catFilters;
+    } else if (event.key === STORAGE_KEY || event.key === null) {
+      state.items = normalizeItems(SEED);
+      state.lang = 'en';
+      state.theme = 'dark';
+      state.view = 'grid';
+      state.catFilters = defaultFilters();
+    } else return;
+    undoHistory.past = [];
+    undoHistory.future = [];
+    loadFilter(state.current);
+    syncToolbarUI();
+    applyLang();
+    toast(state.lang === 'cs'
+      ? 'Workspace byl aktualizován v jiné kartě.'
+      : 'Workspace updated in another tab.');
+  });
 
   /* ============================================================
      PWA: install prompt, offline status and service-worker updates
