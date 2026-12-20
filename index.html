@@ -762,10 +762,10 @@ main { min-width: 0; padding: 26px 28px 56px; }
     { id: 'theme', labelKey: 'cmd.theme', groupKey: 'cmd.group.settings', icon: 'theme', run: () => $('themeToggle').click() },
     { id: 'lang', labelKey: 'cmd.lang', groupKey: 'cmd.group.settings', icon: 'globe', run: () => $('langToggle').click() },
     { id: 'view', labelKey: 'cmd.view', groupKey: 'cmd.group.settings', icon: 'list', run: () => $('viewToggle').click() },
-    { id: 'export', labelKey: 'cmd.export', groupKey: 'cmd.group.data', icon: 'download', run: exportJSON },
+    { id: 'export', labelKey: 'cmd.export', groupKey: 'cmd.group.data', icon: 'download', run: () => exportJSON() },
     { id: 'import', labelKey: 'cmd.import', groupKey: 'cmd.group.data', icon: 'upload', run: () => $('importFile').click() },
-    { id: 'reset', labelKey: 'cmd.reset', groupKey: 'cmd.group.data', icon: 'trash', run: resetWorkspace },
-    { id: 'help', labelKey: 'cmd.help', groupKey: 'cmd.group.help', icon: 'help', run: openShortcuts }
+    { id: 'reset', labelKey: 'cmd.reset', groupKey: 'cmd.group.data', icon: 'trash', run: () => resetWorkspace() },
+    { id: 'help', labelKey: 'cmd.help', groupKey: 'cmd.group.help', icon: 'help', run: () => openShortcuts() }
   ];
 
   const SEED = {
