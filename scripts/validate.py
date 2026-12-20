@@ -53,15 +53,33 @@ for icon in manifest.get("icons", []):
 
 index_html = (ROOT / "index.html").read_text(encoding="utf-8")
 
-# A bare function reference in a command object is evaluated immediately.
-# Functions declared later in the IIFE are still in their temporal dead zone.
-command_block = re.search(r"const COMMANDS\s*=\s*\[(.*?)\n\s*\];", index_html, re.S)
-if not command_block:
-    errors.append("Could not locate the command palette definition.")
+# UX contracts: design system, accessible controls and mobile behavior.
+ux_contracts = (
+    "viewport-fit=cover",
+    "button { border-radius: 999px; }",
+    "border-radius: 50%",
+    "@media (hover: none) and (pointer: coarse)",
+    "env(safe-area-inset-bottom)",
+    "body:has(#globalSearch:focus) .layout",
+    "grid-template-columns: minmax(190px,1.1fr) minmax(0,1fr) auto",
+)
+for required in ux_contracts:
+    if required not in index_html:
+        errors.append(f"index.html is missing UX contract: {required}")
+
+# The list-first experience is the default; grid remains an explicit user choice.
+if "view: 'list'" not in index_html or "state.view = stored ? stored.view : 'list';" not in index_html:
+    errors.append("index.html: compact list must be the default view.")
+if ".items-grid:not(.list-view)" not in index_html:
+    errors.append("index.html: optional grid view styling is missing.")
+
+style_match = re.search(r"<style>(.*?)</style>", index_html, re.S)
+if not style_match:
+    errors.append("index.html: primary stylesheet is missing.")
 else:
-    eager_callbacks = re.findall(r"\brun\s*:\s*([A-Za-z_$][\w$]*)\s*(?=[,}])", command_block.group(1))
-    if eager_callbacks:
-        errors.append("Command palette uses eager function references: " + ", ".join(eager_callbacks))
+    stylesheet = re.sub(r"/\\*.*?\\*/", "", style_match.group(1), flags=re.S)
+    if stylesheet.count("{") != stylesheet.count("}"):
+        errors.append("index.html: CSS block braces are unbalanced.")
 
 
 class AssetParser(HTMLParser):

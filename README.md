@@ -1,22 +1,31 @@
-# Workspace
+# PWAP — Personal Workspace
 
-A bilingual (Czech / English) personal workspace for bookmarks, prompt templates, reusable skills and an app catalog.
+A fast, bilingual (Czech / English) personal workspace for bookmarks, prompt templates, reusable skills and an app catalog.
 
-**Static PWA · no build step · no runtime dependencies · localStorage · offline support**
+**Static PWA · no build step · no runtime dependencies · local-first · offline-capable · GitHub Pages**
+
+## Product principles
+
+- **Private by default:** workspace records stay in the current browser and site origin. The app does not upload saved content to a server.
+- **Portable data:** full JSON backup and restore, including workspace preferences. Previous item-only exports remain supported.
+- **Small surface area:** plain HTML, CSS and JavaScript; no framework, bundler, backend or runtime dependency.
+- **Keyboard first, touch ready:** command palette, category shortcuts, focus management and large mobile targets.
+- **Progressive enhancement:** online-first updates with a cached app shell for offline use.
 
 ## Features
 
 - Four editable libraries: Bookmarks, Prompts, Skills and App Catalog.
-- Per-category search, favorites and sort preferences.
-- Fuzzy command palette with search across all categories and actions (Ctrl/⌘ + K).
+- Per-category search, favorites, sorting and persistent filters.
+- Global fuzzy search and command palette (Ctrl/⌘ + K).
 - Undo / redo for content changes (Ctrl/⌘ + Z, Ctrl/⌘ + Shift + Z).
-- Keyboard help (?), card navigation (J / K), and quick category switching (1 to 4).
-- Czech / English interface and dark / light theme.
-- JSON backup and restore, including workspace preferences; older item-only JSON exports remain supported.
-- Import validation, safe HTTP(S)-only external links and a 5 MB file-size limit.
+- Keyboard help (?), card navigation (J / K) and category switching (1 to 4).
+- Czech / English interface and dark / light themes.
+- Full JSON backup and restore, including interface preferences.
+- Import validation, HTTP(S)-only external links and a 5 MB file-size limit.
 - Cross-tab synchronization for the same site origin.
-- Installable PWA with app shortcuts, maskable icons, offline app shell and update notification.
-- Accessible focus handling and reduced-motion support.
+- Installable PWA with app shortcuts, offline app shell and update notification.
+- Responsive layout, iOS safe-area support, visible touch actions, reduced-motion support and a compact list / optional grid view.
+- Minimal monochrome interface with a focused search overlay, list-first layout and optional grid view.
 
 ## Run locally
 
@@ -39,19 +48,18 @@ No Node build, bundler, server, secrets or repository-specific configuration is 
 
 ## Data and privacy
 
-All workspace records stay in this browser's localStorage under workspace.v1. The application does not send saved records to a server. Data is per browser and per site origin.
+All workspace records stay in this browser's localStorage under workspace.v1. The app does not send saved records to a server. Data is scoped to the current browser profile and site origin; it does not automatically sync between devices.
 
-- Export a backup JSON regularly.
-- Import restores records and interface preferences. Older item-only JSON exports are also accepted.
-- Undo / redo applies to item changes in the current tab.
+- Export a backup JSON regularly, especially before clearing browser data or changing devices.
+- Import replaces the current workspace after confirmation. The operation can be undone in the current tab.
+- Undo / redo history is in memory and applies to item changes in the current tab.
 - Other open tabs on the same origin synchronize when one tab saves.
 - Clearing browser site data also clears the locally stored workspace.
-
-Imported links are restricted to HTTP and HTTPS. Import files are limited to 5 MB.
+- Imported links are restricted to HTTP and HTTPS. Import files are limited to 5 MB.
 
 ## Validation
 
-The deployment workflow runs python3 scripts/validate.py, checks inline JavaScript syntax with node --check, and checks the service worker before publishing.
+The deployment workflow runs python3 scripts/validate.py, extracts inline JavaScript, and checks JavaScript syntax with Node.
 
 Run the static project validator locally:
 
