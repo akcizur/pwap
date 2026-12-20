@@ -55,11 +55,11 @@ index_html = (ROOT / "index.html").read_text(encoding="utf-8")
 
 # A bare function reference in a command object is evaluated immediately.
 # Functions declared later in the IIFE are still in their temporal dead zone.
-command_block = re.search(r"const COMMANDS\\s*=\\s*\\[(.*?)\\n\\s*\\];", index_html, re.S)
+command_block = re.search(r"const COMMANDS\s*=\s*\[(.*?)\n\s*\];", index_html, re.S)
 if not command_block:
     errors.append("Could not locate the command palette definition.")
 else:
-    eager_callbacks = re.findall(r"\\brun\\s*:\\s*([A-Za-z_$][\\w$]*)\\s*(?=[,}])", command_block.group(1))
+    eager_callbacks = re.findall(r"\brun\s*:\s*([A-Za-z_$][\w$]*)\s*(?=[,}])", command_block.group(1))
     if eager_callbacks:
         errors.append("Command palette uses eager function references: " + ", ".join(eager_callbacks))
 
