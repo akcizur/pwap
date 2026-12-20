@@ -966,22 +966,6 @@ main.item-page-open > #emptyState { display: none !important; }
   </aside>
 </div>
 
-<div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal modal-lg">
-    <div class="modal-head">
-      <div>
-        <h3 id="modalTitle">Item</h3>
-        <p class="modal-sub" id="modalSub"></p>
-      </div>
-      <button class="btn btn-ghost icon-btn" id="closeItemModal" aria-label="Close">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-      </button>
-    </div>
-    <div class="modal-body" id="modalBody"></div>
-    <div class="modal-foot" id="modalFoot"></div>
-  </div>
-</div>
-
 <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
   <div class="modal">
     <div class="modal-head"><h3 id="confirmTitle">Delete item</h3></div>
@@ -1624,7 +1608,6 @@ main.item-page-open > #emptyState { display: none !important; }
     if (installButton) { installButton.setAttribute('aria-label', state.lang === 'cs' ? 'Nainstalovat Workspace' : 'Install Workspace'); installButton.title = state.lang === 'cs' ? 'Nainstalovat aplikaci' : 'Install app'; }
     $('viewToggle').setAttribute('aria-label', t('toolbar.view'));
     $('viewToggle').title = t('toolbar.view');
-    $('closeItemModal').setAttribute('aria-label', t('a11y.close'));
     $('closeShortcuts').setAttribute('aria-label', t('a11y.close'));
     $('langToggle').textContent = t(`lang.${state.lang}`);
     $('langToggle').setAttribute('aria-label', t('lang.toggle'));
@@ -1638,7 +1621,6 @@ main.item-page-open > #emptyState { display: none !important; }
     applyTheme();
     renderShortcutsList();
     renderAll();
-    closeModal('itemModal');
     closeModal('confirmModal');
     closeModal('shortcutsModal');
   };
@@ -1994,7 +1976,7 @@ main.item-page-open > #emptyState { display: none !important; }
     el.classList.remove('show');
     const focus = state.focusStack.pop();
     if (focus && typeof focus.focus === 'function' && document.body.contains(focus)) { try { focus.focus(); } catch (e) {} }
-    if (!$('itemModal').classList.contains('show') && !$('confirmModal').classList.contains('show') && !$('shortcutsModal').classList.contains('show')) {
+    if (!$('confirmModal').classList.contains('show') && !$('shortcutsModal').classList.contains('show')) {
       document.body.classList.remove('no-scroll');
     }
   };
@@ -2043,43 +2025,6 @@ main.item-page-open > #emptyState { display: none !important; }
   };
 
   const openShortcuts = () => { renderShortcutsList(); openModal('shortcutsModal'); };
-
-  /* ============================================================
-     DETAIL VIEW
-     ============================================================ */
-  const renderDetail = (cat, item) => {
-    const cfg = CATEGORIES[cat];
-    const title = titleOf(cat, item);
-    const isUrlCat = cat === 'bookmarks' || cat === 'apps';
-    const sub = isUrlCat ? item.url : (item.description || '');
-    $('modalTitle').textContent = title;
-    $('modalSub').textContent = sub || t(cfg.labelKey);
-    $('itemModal').querySelector('.modal').classList.add('modal-lg');
-
-    const parts = [`<div class="detail-hero">${cardIconHtml(cat, item)}<div><h4>${escapeHtml(title)}</h4>${sub ? `<p>${escapeHtml(sub)}</p>` : ''}</div></div>`];
-    if (item.description && cat !== 'bookmarks') parts.push(`<div class="detail-section"><div class="detail-label">${escapeHtml(t('detail.description'))}</div><div class="detail-content">${escapeHtml(item.description)}</div></div>`);
-    if (item.content) parts.push(`<div class="detail-section"><div class="detail-label">${escapeHtml(t(cat === 'prompts' ? 'detail.prompt' : 'detail.instructions'))}</div><div class="detail-content pre">${escapeHtml(item.content)}</div></div>`);
-    const safeUrl = safeHttpUrl(item.url);
-    if (isUrlCat && safeUrl) parts.push(`<div class="detail-section"><div class="detail-label">${escapeHtml(t('detail.url'))}</div><div class="detail-content"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(safeUrl)}</a></div></div>`);
-
-    const meta = [];
-    if (item.category) meta.push(`<span class="badge neutral">${escapeHtml(item.category)}</span>`);
-    if (item.model) meta.push(`<span class="badge purple">${escapeHtml(item.model)}</span>`);
-    if (item.status) meta.push(statusBadge(item.status));
-    if (item.pricing) meta.push(pricingBadge(item.pricing));
-    if (item.favorite) meta.push(`<span class="badge yellow">${escapeHtml(t('detail.favorite'))}</span>`);
-    (item.tags || []).forEach((tg) => meta.push(`<span class="tag">#${escapeHtml(tg)}</span>`));
-    if (meta.length) parts.push(`<div class="detail-section"><div class="detail-label">${escapeHtml(t('detail.meta'))}</div><div class="detail-meta">${meta.join('')}</div></div>`);
-    parts.push(`<div class="detail-section"><div class="detail-label">${escapeHtml(t('detail.added'))}</div><div class="detail-content" style="font-size:11px;color:var(--muted)">${new Date(item.createdAt).toLocaleString(state.lang === 'cs' ? 'cs-CZ' : 'en-US')}</div></div>`);
-    $('modalBody').innerHTML = parts.join('');
-
-    const foot = [];
-    if (isUrlCat && safeUrl) foot.push(`<a class="btn" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${svg('open')} ${escapeHtml(t('modal.open'))}</a>`);
-    if (item.content) foot.push(`<button class="btn" type="button" data-copy-content="${escapeHtml(item.id)}" data-cat="${cat}">${svg('copy')} ${escapeHtml(t(cat === 'prompts' ? 'modal.copy.prompt' : 'modal.copy.instructions'))}</button>`);
-    foot.push(`<button class="btn" type="button" data-edit="${escapeHtml(item.id)}" data-cat="${cat}">${svg('edit')} ${escapeHtml(t('modal.edit'))}</button>`);
-    foot.push(`<button class="btn btn-danger" type="button" data-delete="${escapeHtml(item.id)}" data-cat="${cat}">${svg('trash')} ${escapeHtml(t('modal.delete'))}</button>`);
-    $('modalFoot').innerHTML = foot.join('');
-  };
 
   /* ============================================================
      EDITOR
@@ -2611,7 +2556,7 @@ main.item-page-open > #emptyState { display: none !important; }
     if (card && !target.closest('button, a')) { openDetail(card.dataset.cat, card.dataset.open); return; }
 
     const modalClose = target.closest('[data-modal-close]');
-    if (modalClose) { closeModal('itemModal'); return; }
+    if (modalClose) { return; }
 
     const action = target.closest('[data-action]');
     if (action) {
@@ -2622,7 +2567,6 @@ main.item-page-open > #emptyState { display: none !important; }
       return;
     }
 
-    if (target.id === 'itemModal') closeModal('itemModal');
     if (target.id === 'confirmModal') closeModal('confirmModal');
     if (target.id === 'shortcutsModal') closeModal('shortcutsModal');
     if (target.id === 'mobileDrawer') closeDrawer();
@@ -2632,7 +2576,7 @@ main.item-page-open > #emptyState { display: none !important; }
   document.addEventListener('keydown', (event) => {
     const active = document.activeElement;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable;
-    const itemOpen = $('itemModal').classList.contains('show') || Boolean(state.itemPage);
+    const itemOpen = Boolean(state.itemPage);
     const confirmOpen = $('confirmModal').classList.contains('show');
     const shortcutsOpen = $('shortcutsModal').classList.contains('show');
     const drawerOpen = $('mobileDrawer').classList.contains('show');
@@ -2659,7 +2603,6 @@ main.item-page-open > #emptyState { display: none !important; }
     if (event.key === 'Tab') {
       const container = confirmOpen ? $('confirmModal').querySelector('.modal')
         : shortcutsOpen ? $('shortcutsModal').querySelector('.modal')
-        : itemOpen && !state.itemPage ? $('itemModal').querySelector('.modal')
         : drawerOpen ? $('mobileDrawer').querySelector('.drawer-panel') : null;
       if (container) trapFocus(container, event);
     }
@@ -2753,7 +2696,6 @@ main.item-page-open > #emptyState { display: none !important; }
   });
 
   $('emptySampleBtn').addEventListener('click', loadSample);
-  $('closeItemModal').addEventListener('click', () => closeModal('itemModal'));
   $('closeShortcuts').addEventListener('click', () => closeModal('shortcutsModal'));
 
   /* ---------- Theme + Lang ---------- */
