@@ -24,8 +24,8 @@ A fast, bilingual (Czech / English) personal workspace for bookmarks, prompt tem
 - Import validation, HTTP(S)-only external links and a 5 MB file-size limit.
 - Cross-tab synchronization for the same site origin.
 - Installable PWA with app shortcuts, offline app shell and update notification.
-- Responsive layout, iOS safe-area support, visible touch actions and reduced-motion support.
-- Minimal monochrome interface with a focused search overlay and content-first list layout.
+- Responsive layout, iOS safe-area support, visible touch actions, reduced-motion support and a compact list / optional grid view.
+- Minimal monochrome interface with a focused search overlay, list-first layout and optional grid view.
 
 ## Run locally
 
