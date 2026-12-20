@@ -105,11 +105,15 @@ for expected in ("./manifest.json", "./favicon.svg", "./sw.js"):
         errors.append(f"index.html is missing its PWA reference: {expected}")
 if "navigator.serviceWorker.register('./sw.js'" not in index_html:
     errors.append("Service worker registration is missing or not relative.")
+if "updateViaCache: 'none'" not in index_html:
+    errors.append("Early service-worker update bootstrap is missing.")
+if "window.location.reload()" not in index_html:
+    errors.append("Automatic reload on service-worker controller change is missing.")
 if "workspace.v1" not in index_html:
     errors.append("The established localStorage key is missing; existing user data may not migrate.")
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-if "workspace-v7" not in sw:
+if "workspace-v8" not in sw:
     errors.append("Service-worker cache version was not bumped.")
 for asset in ("./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"):
     if asset not in sw:

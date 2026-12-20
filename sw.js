@@ -1,5 +1,5 @@
 /* Workspace service worker. Network-first navigation with an offline app-shell fallback. */
-const CACHE_NAME = 'workspace-v7';
+const CACHE_NAME = 'workspace-v8';
 const CORE_ASSETS = [
   './',
   './index.html',

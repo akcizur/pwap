@@ -347,6 +347,37 @@ main { min-width: 0; padding: 26px 28px 56px; }
   }
 }
 </style>
+<script id="pwa-update-bootstrap">
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+
+  // This runs independently of the application bundle. It can recover a page
+  // whose older application script failed before reaching its old SW setup.
+  var hadController = Boolean(navigator.serviceWorker.controller);
+  var reloadingForUpdate = false;
+
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadController) {
+      hadController = true;
+      return;
+    }
+    if (reloadingForUpdate) return;
+    reloadingForUpdate = true;
+    window.location.reload();
+  });
+
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', {
+      scope: './',
+      updateViaCache: 'none'
+    }).then(function (registration) {
+      return registration.update();
+    }).catch(function (error) {
+      console.warn('Workspace service worker update check failed:', error);
+    });
+  }, { once: true });
+})();
+</script>
 </head>
 <body>
 
@@ -2281,21 +2312,7 @@ main { min-width: 0; padding: 26px 28px 56px; }
   window.addEventListener('offline', updateOnlineStatus);
   updateOnlineStatus();
 
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      const hadController = Boolean(navigator.serviceWorker.controller);
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController) return;
-        toast(state.lang === 'cs' ? 'Je dostupná aktualizace.' : 'An update is available.', {
-          action: state.lang === 'cs' ? 'Obnovit' : 'Reload',
-          duration: 12000,
-          onAction: () => location.reload()
-        });
-      });
-      navigator.serviceWorker.register('./sw.js', { scope: './' })
-        .catch((error) => console.warn('Service worker registration failed:', error));
-    });
-  }
+
 })();
 </script>
 </body>
