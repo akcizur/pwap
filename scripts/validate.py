@@ -141,7 +141,7 @@ if "workspace.v1" not in index_html:
     errors.append("The established localStorage key is missing; existing user data may not migrate.")
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-if "workspace-v9" not in sw:
+if "workspace-v10" not in sw:
     errors.append("Service-worker cache version was not bumped.")
 for asset in ("./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"):
     if asset not in sw:
