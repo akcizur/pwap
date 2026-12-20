@@ -16,31 +16,28 @@ A bilingual (CZ / EN) personal workspace for bookmarks, prompt templates, reusab
 - Keyboard shortcuts panel with `?`; `J` / `K` card navigation.
 - Per-category filter and sort persistence.
 - JSON import and export.
-- Installable PWA, offline app shell and update notification.
+- Installable PWA with 192px, 512px and maskable icons, offline app shell and update notification.
 
 ## Run locally
-
-No build is required. Serve this folder over HTTP (service workers require HTTPS or localhost):
 
 ```bash
 python -m http.server 8080
 ```
 
-Open http://localhost:8080/.
+Open http://localhost:8080/. Service workers require HTTPS or localhost.
 
 ## Deploy to GitHub Pages
 
-1. Push to the `main` branch.
-2. Open **Settings → Pages**.
-3. Set **Build and deployment → Source** to **GitHub Actions**.
-4. The workflow in `.github/workflows/pages.yml` deploys the repository root.
-5. Open the Pages URL shown in repository settings or the Actions deployment summary.
+1. Open **Settings → Pages** in this repository.
+2. Set **Build and deployment → Source** to **GitHub Actions** and save.
+3. Push to `main`; `.github/workflows/pages.yml` deploys the repository root.
+4. Open the published URL shown in Pages settings or the Actions deployment summary.
 
-No bundler, Node build, server, or repository secrets are required.
+The workflow uses official GitHub Pages actions. No bundler, Node build, server, or repository secrets are required. The initial Pages setting must be enabled once in repository settings because the connected GitHub integration cannot create the Pages site automatically.
 
 ## Data and privacy
 
-Workspace data is stored in this browser's `localStorage` under `workspace.v1`. Saved items are not sent to a server. Data is per browser and per site origin, so different browsers and deployment URLs have separate workspaces.
+Workspace data is stored in this browser's `localStorage` under `workspace.v1`. Saved items are not sent to a server. Data is per browser and per site origin.
 
 - Export JSON regularly to back up important data.
 - Import a previous JSON backup to restore it.
@@ -56,12 +53,13 @@ Clearing browser site data also clears the locally stored workspace.
 ├── manifest.json
 ├── sw.js
 ├── favicon.svg
+├── icon-192.png
+├── icon-512.png
+├── icon-512-maskable.png
 ├── 404.html
 ├── .nojekyll
 ├── LICENSE
-└── .github/
-    └── workflows/
-        └── pages.yml
+└── .github/workflows/pages.yml
 ```
 
 All app assets use relative paths and hash routing, so the project works from both a repository subpath and a root Pages site.

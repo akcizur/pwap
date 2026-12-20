@@ -14,17 +14,15 @@
   "lang": "en",
   "dir": "ltr",
   "icons": [
-    {
-      "src": "./favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Bookmarks", "short_name": "Bookmarks", "url": "./#/bookmarks" },
-    { "name": "Prompts", "short_name": "Prompts", "url": "./#/prompts" },
-    { "name": "Skills", "short_name": "Skills", "url": "./#/skills" },
-    { "name": "App catalog", "short_name": "Apps", "url": "./#/apps" }
+    { "name": "Bookmarks", "short_name": "Bookmarks", "url": "./#/bookmarks", "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Prompts", "short_name": "Prompts", "url": "./#/prompts", "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Skills", "short_name": "Skills", "url": "./#/skills", "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "App catalog", "short_name": "Apps", "url": "./#/apps", "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }
