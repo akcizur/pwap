@@ -773,6 +773,8 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
 }
 
 
+.layout:has(main.item-page-open) { grid-template-columns: var(--left-w) minmax(0,1fr); }
+.layout:has(main.item-page-open) .right-sidebar { display:none; }
 /* In-page item workspace: details and editing never use the modal layer. */
 main.item-page-open > .page-head,
 main.item-page-open > .toolbar,
@@ -2109,18 +2111,8 @@ main.item-page-open > #emptyState { display: none !important; }
   };
 
   const openEditor = (cat, id) => {
-    const cfg = CATEGORIES[cat];
     const existing = id ? (state.items[cat] || []).find((i) => i.id === id) : null;
-    const mode = existing ? 'edit' : 'new';
-    $('modalTitle').textContent = t(`modal.${mode}.${cat}`);
-    $('modalSub').textContent = t(cfg.subKey);
-    $('itemModal').querySelector('.modal').classList.remove('modal-lg');
-    const fieldsHtml = cfg.fields.map((f) => renderField(f, existing ? existing[f.key] : undefined)).join('');
-    $('modalBody').innerHTML = `<form id="itemForm" class="form-grid" novalidate>${fieldsHtml}</form>`;
-    $('modalFoot').innerHTML = `<button class="btn" type="button" data-modal-close>${escapeHtml(t('modal.cancel'))}</button><button class="btn btn-primary" form="itemForm" type="submit">${escapeHtml(t(existing ? 'modal.save' : 'modal.create'))}</button>`;
-    openModal('itemModal');
-    setTimeout(() => { const first = $('itemForm')?.querySelector('input, textarea, select'); if (first) first.focus(); }, 40);
-    $('itemForm').addEventListener('submit', (event) => { event.preventDefault(); submitForm(cat, id); });
+    openItemPage(existing ? 'edit' : 'new', cat, existing ? existing.id : null);
   };
 
   const submitForm = (cat, id) => {
@@ -2158,8 +2150,11 @@ main.item-page-open > #emptyState { display: none !important; }
       toast(t('toast.created'));
     }
     saveToStorage();
-    closeModal('itemModal');
+    const savedItem = id
+      ? (state.items[cat] || []).find((item) => item.id === id)
+      : (state.items[cat] || [])[0];
     renderAll();
+    if (savedItem) replaceItemPage('detail', cat, savedItem.id);
   };
 
   /* ============================================================
@@ -2176,7 +2171,7 @@ main.item-page-open > #emptyState { display: none !important; }
         undoHistory.push();
         state.items[cat] = (state.items[cat] || []).filter((i) => i.id !== id);
         saveToStorage();
-        closeModal('itemModal');
+        if (state.itemPage) returnToLibrary(false);
         renderAll();
         toast(t('toast.deleted'), {
           action: t('toast.undo'),
@@ -2201,8 +2196,7 @@ main.item-page-open > #emptyState { display: none !important; }
   const openDetail = (cat, id) => {
     const item = (state.items[cat] || []).find((i) => i.id === id);
     if (!item) return;
-    renderDetail(cat, item);
-    openModal('itemModal');
+    openItemPage('detail', cat, id);
   };
 
   const toggleFavorite = (cat, id) => {
@@ -2212,7 +2206,7 @@ main.item-page-open > #emptyState { display: none !important; }
     item.favorite = !item.favorite;
     saveToStorage();
     renderAll();
-    if ($('itemModal').classList.contains('show') && $('modalFoot').querySelector(`[data-edit="${id}"]`)) renderDetail(cat, item);
+    if (state.itemPage && state.itemPage.mode === 'detail' && state.itemPage.id === id) renderItemPage();
   };
 
   /* ============================================================
@@ -2364,7 +2358,10 @@ main.item-page-open > #emptyState { display: none !important; }
 
   const setCategory = (cat, push = true) => {
     if (!CATEGORIES[cat]) return;
-    if (cat === state.current) return;
+    if (cat === state.current && !state.itemPage) return;
+    state.itemPage = null;
+    $('main').classList.remove('item-page-open');
+    $('itemPage').hidden = true;
     saveCurrentFilter();
     state.current = cat;
     loadFilter(cat);
@@ -2378,6 +2375,7 @@ main.item-page-open > #emptyState { display: none !important; }
     renderNav('mobileNavRoot');
     renderMain();
     renderStats();
+    if (state.itemPage) renderItemPage();
     const toggle = $('viewToggle');
     if (toggle) toggle.innerHTML = state.view === 'grid' ? svg('grid') : svg('list');
   };
@@ -2559,8 +2557,14 @@ main.item-page-open > #emptyState { display: none !important; }
     const favBtn = target.closest('[data-fav]');
     if (favBtn) { event.stopPropagation(); toggleFavorite(favBtn.dataset.cat, favBtn.dataset.fav); return; }
 
-    const editBtn = target.closest('[data-edit]');
-    if (editBtn) { event.stopPropagation(); closeModal('itemModal'); openEditor(editBtn.dataset.cat, editBtn.dataset.edit); return; }
+    const editBtn = target.closest('[data-page-edit], [data-edit]');
+    if (editBtn) { event.stopPropagation(); openEditor(editBtn.dataset.cat, editBtn.dataset.pageEdit || editBtn.dataset.edit); return; }
+
+    if (target.closest('[data-page-back], [data-page-cancel]')) {
+      if (history.state && history.state.itemPage) history.back();
+      else returnToLibrary(false);
+      return;
+    }
 
     const deleteBtn = target.closest('[data-delete]');
     if (deleteBtn) { event.stopPropagation(); confirmDelete(deleteBtn.dataset.cat, deleteBtn.dataset.delete); return; }
@@ -2623,7 +2627,7 @@ main.item-page-open > #emptyState { display: none !important; }
   document.addEventListener('keydown', (event) => {
     const active = document.activeElement;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable;
-    const itemOpen = $('itemModal').classList.contains('show');
+    const itemOpen = $('itemModal').classList.contains('show') || Boolean(state.itemPage);
     const confirmOpen = $('confirmModal').classList.contains('show');
     const shortcutsOpen = $('shortcutsModal').classList.contains('show');
     const drawerOpen = $('mobileDrawer').classList.contains('show');
@@ -2642,7 +2646,7 @@ main.item-page-open > #emptyState { display: none !important; }
     if (event.key === 'Escape') {
       if (confirmOpen) { closeModal('confirmModal'); return; }
       if (shortcutsOpen) { closeModal('shortcutsModal'); return; }
-      if (itemOpen) { closeModal('itemModal'); return; }
+      if (itemOpen) { if (state.itemPage && history.state && history.state.itemPage) history.back(); else returnToLibrary(false); return; }
       if (drawerOpen) { closeDrawer(); return; }
       if ($('searchResults').classList.contains('show')) { closePalette(); return; }
     }
@@ -2650,7 +2654,7 @@ main.item-page-open > #emptyState { display: none !important; }
     if (event.key === 'Tab') {
       const container = confirmOpen ? $('confirmModal').querySelector('.modal')
         : shortcutsOpen ? $('shortcutsModal').querySelector('.modal')
-        : itemOpen ? $('itemModal').querySelector('.modal')
+        : itemOpen && !state.itemPage ? $('itemModal').querySelector('.modal')
         : drawerOpen ? $('mobileDrawer').querySelector('.drawer-panel') : null;
       if (container) trapFocus(container, event);
     }
@@ -2658,7 +2662,7 @@ main.item-page-open > #emptyState { display: none !important; }
     if (typing) return;
 
     const card = focusedCard();
-    const inModal = itemOpen || confirmOpen || shortcutsOpen;
+    const inModal = (itemOpen && !state.itemPage) || confirmOpen || shortcutsOpen;
 
     if (!inModal && !drawerOpen) {
       // ? help
@@ -2788,6 +2792,23 @@ main.item-page-open > #emptyState { display: none !important; }
 
   /* ---------- Hash routing ---------- */
   const syncFromHash = () => {
+    const pageState = history.state && history.state.itemPage;
+    if (pageState && CATEGORIES[pageState.cat]) {
+      state.itemPage = { ...pageState };
+      if (pageState.cat !== state.current) {
+        saveCurrentFilter();
+        state.current = pageState.cat;
+        loadFilter(state.current);
+        syncToolbarUI();
+      }
+      renderAll();
+      return;
+    }
+    if (state.itemPage) {
+      state.itemPage = null;
+      $('main').classList.remove('item-page-open');
+      $('itemPage').hidden = true;
+    }
     const match = location.hash.match(/^#\/(\w+)/);
     const cat = match && match[1];
     if (cat && CATEGORIES[cat] && cat !== state.current) {
