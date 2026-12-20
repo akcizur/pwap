@@ -68,6 +68,10 @@ ux_contracts = (
     "data-page-cancel",
     "history.state.itemPage",
     "main.item-page-open",
+    "const DRAFT_STORAGE_KEY = 'workspace.drafts.v1';",
+    "const persistEditorDraft = () =>",
+    "getEditorDraft(page)",
+    "itemPageDraftStatus",
 )
 for required in ux_contracts:
     if required not in index_html:
