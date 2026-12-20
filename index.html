@@ -808,6 +808,7 @@ main.item-page-open > #emptyState { display: none !important; }
 .item-page-body .field select { min-height:44px; padding:11px 14px; font-size:13px; border-radius:12px; }
 .item-page-body .field textarea { min-height:180px; line-height:1.65; }
 .item-page-footer { display:flex; align-items:center; justify-content:flex-end; gap:9px; flex-wrap:wrap; margin-top:34px; padding-top:20px; border-top:1px solid var(--border); }
+.item-page-draft-status { margin:0 auto 0 0; color:var(--muted); font-size:11px; }
 .item-page-footer:empty { display:none; }
 .item-page-footer .btn { min-width:104px; }
 @media (max-width:700px) {
@@ -1033,6 +1034,9 @@ main.item-page-open > #emptyState { display: none !important; }
       'modal.edit.apps': 'Edit app', 'modal.new.apps': 'New app',
       'modal.cancel': 'Cancel', 'modal.save': 'Save changes', 'modal.create': 'Create',
       'page.back': 'Back to library',
+      'draft.autosave': 'Draft is saved locally as you type.',
+      'draft.saved': 'Draft saved locally',
+      'draft.restored': 'Recovered an unsaved draft',
       'modal.close': 'Close', 'modal.edit': 'Edit', 'modal.delete': 'Delete',
       'modal.open': 'Open link', 'modal.copy.prompt': 'Copy prompt', 'modal.copy.instructions': 'Copy instructions',
       'detail.description': 'Description', 'detail.prompt': 'Prompt', 'detail.instructions': 'Instructions',
@@ -1125,6 +1129,9 @@ main.item-page-open > #emptyState { display: none !important; }
       'modal.edit.apps': 'Upravit aplikaci', 'modal.new.apps': 'Nová aplikace',
       'modal.cancel': 'Zrušit', 'modal.save': 'Uložit změny', 'modal.create': 'Vytvořit',
       'page.back': 'Zpět do knihovny',
+      'draft.autosave': 'Koncept se průběžně ukládá lokálně.',
+      'draft.saved': 'Koncept uložen lokálně',
+      'draft.restored': 'Obnoven neuložený koncept',
       'modal.close': 'Zavřít', 'modal.edit': 'Upravit', 'modal.delete': 'Smazat',
       'modal.open': 'Otevřít odkaz', 'modal.copy.prompt': 'Kopírovat prompt', 'modal.copy.instructions': 'Kopírovat instrukce',
       'detail.description': 'Popis', 'detail.prompt': 'Prompt', 'detail.instructions': 'Instrukce',
@@ -1194,6 +1201,7 @@ main.item-page-open > #emptyState { display: none !important; }
      CONFIG
      ============================================================ */
   const STORAGE_KEY = 'workspace.v1';
+  const DRAFT_STORAGE_KEY = 'workspace.drafts.v1';
   const DATA_VERSION = 3;
   const CATEGORY_ORDER = ['bookmarks', 'prompts', 'skills', 'apps'];
 
@@ -1872,6 +1880,54 @@ main.item-page-open > #emptyState { display: none !important; }
      IN-PAGE ITEM WORKSPACE
      ============================================================ */
   const itemPageIsOpen = () => Boolean(state.itemPage);
+  const editorDraftId = (page) => page ? `${page.cat}:${page.id || 'new'}` : '';
+  const readEditorDrafts = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || '{}');
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) { return {}; }
+  };
+  const getEditorDraft = (page) => {
+    if (!page || !['edit', 'new'].includes(page.mode)) return null;
+    const draft = readEditorDrafts()[editorDraftId(page)];
+    return draft && draft.values && typeof draft.values === 'object' ? draft : null;
+  };
+  const clearEditorDraft = (page) => {
+    if (!page) return;
+    try {
+      const drafts = readEditorDrafts();
+      delete drafts[editorDraftId(page)];
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts));
+    } catch (error) { console.warn('Could not clear editor draft', error); }
+  };
+  const persistEditorDraft = () => {
+    const page = state.itemPage;
+    const form = $('itemForm');
+    if (!page || !['edit', 'new'].includes(page.mode) || !form) return;
+    const values = {};
+    CATEGORIES[page.cat].fields.forEach((field) => {
+      const element = form.elements[field.key];
+      if (!element) return;
+      values[field.key] = field.type === 'checkbox'
+        ? element.checked
+        : String(element.value || '').slice(0, field.key === 'content' ? 30000 : field.key === 'url' ? 2048 : 4000);
+    });
+    try {
+      const drafts = readEditorDrafts();
+      const key = editorDraftId(page);
+      drafts[key] = { cat: page.cat, id: page.id || null, values, updatedAt: Date.now() };
+      const retained = Object.entries(drafts)
+        .sort((a, b) => Number(b[1] && b[1].updatedAt || 0) - Number(a[1] && a[1].updatedAt || 0))
+        .slice(0, 20);
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(Object.fromEntries(retained)));
+      const status = $('itemPageDraftStatus');
+      if (status) status.textContent = t('draft.saved');
+    } catch (error) {
+      const status = $('itemPageDraftStatus');
+      if (status) status.textContent = t('draft.autosave');
+      console.warn('Could not persist editor draft', error);
+    }
+  };
 
   const renderItemPage = () => {
     const page = state.itemPage;
@@ -1927,9 +1983,16 @@ main.item-page-open > #emptyState { display: none !important; }
       return;
     }
 
-    const fieldsHtml = cfg.fields.map((field) => renderField(field, existing ? existing[field.key] : undefined)).join('');
+    const savedDraft = getEditorDraft(page);
+    const fieldsHtml = cfg.fields.map((field) => {
+      const value = savedDraft && Object.prototype.hasOwnProperty.call(savedDraft.values, field.key)
+        ? savedDraft.values[field.key] : existing ? existing[field.key] : undefined;
+      return renderField(field, value);
+    }).join('');
     $('itemPageBody').innerHTML = `<form id="itemForm" class="form-grid" novalidate>${fieldsHtml}</form>`;
-    $('itemPageFooter').innerHTML = `<button class="btn" type="button" data-page-cancel>${escapeHtml(t('modal.cancel'))}</button><button class="btn btn-primary" form="itemForm" type="submit">${escapeHtml(t(existing ? 'modal.save' : 'modal.create'))}</button>`;
+    $('itemPageFooter').innerHTML = `<p class="item-page-draft-status" id="itemPageDraftStatus" role="status" aria-live="polite">${escapeHtml(t(savedDraft ? 'draft.restored' : 'draft.autosave'))}</p><button class="btn" type="button" data-page-cancel>${escapeHtml(t('modal.cancel'))}</button><button class="btn btn-primary" form="itemForm" type="submit">${escapeHtml(t(existing ? 'modal.save' : 'modal.create'))}</button>`;
+    $('itemForm').addEventListener('input', persistEditorDraft);
+    $('itemForm').addEventListener('change', persistEditorDraft);
     $('itemForm').addEventListener('submit', (event) => { event.preventDefault(); submitForm(cat, page.id); });
     const first = $('itemForm').querySelector('input, textarea, select');
     if (first) requestAnimationFrame(() => first.focus());
@@ -2089,6 +2152,7 @@ main.item-page-open > #emptyState { display: none !important; }
       if (!normalizedUrl) { toast(t('toast.url.invalid')); const urlEl = form.elements.url; if (urlEl) urlEl.focus(); return; }
       data.url = normalizedUrl;
     }
+    clearEditorDraft({ mode: id ? 'edit' : 'new', cat, id: id || null });
     undoHistory.push();
     if (id) {
       const list = state.items[cat] || [];
@@ -2512,6 +2576,7 @@ main.item-page-open > #emptyState { display: none !important; }
     if (editBtn) { event.stopPropagation(); openEditor(editBtn.dataset.cat, editBtn.dataset.pageEdit || editBtn.dataset.edit); return; }
 
     if (target.closest('[data-page-back], [data-page-cancel]')) {
+      if (state.itemPage && ['edit', 'new'].includes(state.itemPage.mode)) clearEditorDraft(state.itemPage);
       if (history.state && history.state.itemPage) history.back();
       else returnToLibrary(false);
       return;
