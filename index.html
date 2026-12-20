@@ -772,6 +772,56 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
   .items-grid:not(.list-view) .card-actions { opacity: 1; transform: none; }
 }
 
+
+/* In-page item workspace: details and editing never use the modal layer. */
+main.item-page-open > .page-head,
+main.item-page-open > .toolbar,
+main.item-page-open > #itemsGrid,
+main.item-page-open > #emptyState { display: none !important; }
+.item-page { width: 100%; max-width: 980px; margin: 0 auto; padding: 2px 0 64px; }
+.item-page[hidden] { display: none !important; }
+.item-page-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; margin-bottom:34px; }
+.item-page-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+.item-page-heading { display:flex; align-items:flex-start; gap:16px; padding:0 0 24px; margin-bottom:28px; border-bottom:1px solid var(--border); }
+.item-page-icon { display:flex; align-items:center; justify-content:center; flex:0 0 48px; width:48px; height:48px; border:1px solid var(--border); border-radius:50%; background:var(--bg-elevated); color:var(--text); }
+.item-page-icon svg { width:22px; height:22px; }
+.item-page-heading-copy { min-width:0; }
+.item-page-heading h1 { margin:0; font-size:clamp(26px,3vw,38px); line-height:1.12; letter-spacing:-.055em; font-weight:620; overflow-wrap:anywhere; }
+.item-page-heading p { margin:8px 0 0; color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
+.item-page-body { max-width:820px; }
+.item-page-body .detail-hero { display:none; }
+.item-page-body .detail-section { margin:0 0 30px; }
+.item-page-body .detail-label { margin-bottom:10px; font-size:10px; letter-spacing:.14em; }
+.item-page-body .detail-content { font-size:14px; line-height:1.75; overflow-wrap:anywhere; }
+.item-page-body .detail-content.pre { max-height:none; padding:18px; border-radius:14px; font-size:13px; }
+.item-page-body .detail-meta { gap:8px; }
+.item-page-body .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.item-page-body .field { gap:8px; }
+.item-page-body .field-label { font-size:12px; }
+.item-page-body .field input[type="text"],
+.item-page-body .field input[type="url"],
+.item-page-body .field input[type="email"],
+.item-page-body .field input[type="number"],
+.item-page-body .field textarea,
+.item-page-body .field select { min-height:44px; padding:11px 14px; font-size:13px; border-radius:12px; }
+.item-page-body .field textarea { min-height:180px; line-height:1.65; }
+.item-page-footer { display:flex; align-items:center; justify-content:flex-end; gap:9px; flex-wrap:wrap; margin-top:34px; padding-top:20px; border-top:1px solid var(--border); }
+.item-page-footer:empty { display:none; }
+.item-page-footer .btn { min-width:104px; }
+@media (max-width:700px) {
+  main.item-page-open { padding:24px 18px max(56px,calc(40px + env(safe-area-inset-bottom))); }
+  .item-page { padding-bottom:30px; }
+  .item-page-toolbar { align-items:flex-start; margin-bottom:26px; }
+  .item-page-actions { gap:5px; }
+  .item-page-heading { gap:12px; padding-bottom:20px; margin-bottom:22px; }
+  .item-page-icon { flex-basis:40px; width:40px; height:40px; }
+  .item-page-heading h1 { font-size:27px; }
+  .item-page-body .form-grid { grid-template-columns:1fr; gap:16px; }
+  .item-page-body .field.full { grid-column:auto; }
+  .item-page-body .field textarea { min-height:150px; }
+  .item-page-footer { position:sticky; bottom:0; z-index:4; margin-inline:-18px; padding:14px 18px max(14px,env(safe-area-inset-bottom)); background:var(--topbar-bg); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+}
+
 </style>
 <script id="pwa-update-bootstrap">
 (function () {
@@ -863,7 +913,7 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
     </div>
   </aside>
 
-  <main>
+  <main id="main">
     <div class="page-head">
       <div>
         <h1><span class="head-icon" id="pageIcon"></span><span id="pageTitleText">Bookmarks</span></h1>
@@ -892,6 +942,21 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
         <button class="btn" id="emptySampleBtn" data-i18n="empty.btn.sample">Load sample data</button>
       </div>
     </div>
+    <section class="item-page" id="itemPage" hidden aria-live="polite">
+      <div class="item-page-toolbar">
+        <button class="btn btn-ghost" type="button" data-page-back><span aria-hidden="true">←</span> <span data-page-back-label>Back to library</span></button>
+        <div class="item-page-actions" id="itemPageActions"></div>
+      </div>
+      <header class="item-page-heading">
+        <div class="item-page-icon" id="itemPageIcon"></div>
+        <div class="item-page-heading-copy">
+          <h1 id="itemPageTitle"></h1>
+          <p id="itemPageSub"></p>
+        </div>
+      </header>
+      <div class="item-page-body" id="itemPageBody"></div>
+      <div class="item-page-footer" id="itemPageFooter"></div>
+    </section>
   </main>
 
   <aside class="right-sidebar" aria-label="Overview">
@@ -1278,6 +1343,7 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
     toastTimer: null,
     palette: { matches: [], index: -1 },
     focusStack: [],
+    itemPage: null,
     initialized: false,
     storageWarningShown: false
   };
@@ -1814,6 +1880,96 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
       html += `</div></div>`;
     }
     root.innerHTML = html;
+  };
+
+  /* ============================================================
+     IN-PAGE ITEM WORKSPACE
+     ============================================================ */
+  const itemPageIsOpen = () => Boolean(state.itemPage);
+
+  const renderItemPage = () => {
+    const page = state.itemPage;
+    const root = $('itemPage');
+    if (!page || !root) {
+      root.hidden = true;
+      $('main').classList.remove('item-page-open');
+      return;
+    }
+    const cat = page.cat;
+    const cfg = CATEGORIES[cat];
+    const existing = page.id ? (state.items[cat] || []).find((item) => item.id === page.id) : null;
+    if (page.mode !== 'new' && !existing) { returnToLibrary(false); return; }
+
+    root.hidden = false;
+    $('main').classList.add('item-page-open');
+    $('itemPageActions').innerHTML = '';
+    $('itemPageFooter').innerHTML = '';
+    $('itemPageIcon').innerHTML = svg(cfg.icon);
+    $('itemPageTitle').textContent = page.mode === 'edit'
+      ? t(`modal.edit.${cat}`)
+      : page.mode === 'new' ? t(`modal.new.${cat}`) : titleOf(cat, existing);
+    $('itemPageSub').textContent = page.mode === 'detail'
+      ? ((cat === 'bookmarks' || cat === 'apps') ? (existing.url || t(cfg.labelKey)) : (existing.description || t(cfg.labelKey)))
+      : t(cfg.subKey);
+    $('itemPageBody').innerHTML = '';
+    $('itemPageFooter').innerHTML = '';
+
+    if (page.mode === 'detail') {
+      const isUrlCat = cat === 'bookmarks' || cat === 'apps';
+      const safeUrl = safeHttpUrl(existing.url);
+      const parts = [];
+      if (existing.description && cat !== 'bookmarks') parts.push(`<div class="detail-section"><div class="detail-label">${escapeHtml(t('detail.description'))}</div><div class="detail-content">${escapeHtml(existing.description)}</div></div>`);
+      if (existing.content) parts.push(`<div class="detail-section"><div class="detail-label">${escapeHtml(t(cat === 'prompts' ? 'detail.prompt' : 'detail.instructions'))}</div><div class="detail-content pre">${escapeHtml(existing.content)}</div></div>`);
+      if (isUrlCat && safeUrl) parts.push(`<div class="detail-section"><div class="detail-label">${escapeHtml(t('detail.url'))}</div><div class="detail-content"><a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(safeUrl)}</a></div></div>`);
+      const meta = [];
+      if (existing.category) meta.push(`<span class="badge neutral">${escapeHtml(existing.category)}</span>`);
+      if (existing.model) meta.push(`<span class="badge purple">${escapeHtml(existing.model)}</span>`);
+      if (existing.status) meta.push(statusBadge(existing.status));
+      if (existing.pricing) meta.push(pricingBadge(existing.pricing));
+      if (existing.favorite) meta.push(`<span class="badge yellow">${escapeHtml(t('detail.favorite'))}</span>`);
+      (existing.tags || []).forEach((tag) => meta.push(`<span class="tag">#${escapeHtml(tag)}</span>`));
+      if (meta.length) parts.push(`<div class="detail-section"><div class="detail-label">${escapeHtml(t('detail.meta'))}</div><div class="detail-meta">${meta.join('')}</div></div>`);
+      parts.push(`<div class="detail-section"><div class="detail-label">${escapeHtml(t('detail.added'))}</div><div class="detail-content" style="font-size:11px;color:var(--muted)">${new Date(existing.createdAt).toLocaleString(state.lang === 'cs' ? 'cs-CZ' : 'en-US')}</div></div>`);
+      $('itemPageBody').innerHTML = parts.join('');
+      const actions = [];
+      if (isUrlCat && safeUrl) actions.push(`<a class="btn" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${svg('open')} ${escapeHtml(t('modal.open'))}</a>`);
+      if (existing.content) actions.push(`<button class="btn" type="button" data-copy-content="${escapeHtml(existing.id)}" data-cat="${cat}">${svg('copy')} ${escapeHtml(t(cat === 'prompts' ? 'modal.copy.prompt' : 'modal.copy.instructions'))}</button>`);
+      actions.push(`<button class="btn btn-primary" type="button" data-page-edit="${escapeHtml(existing.id)}" data-cat="${cat}">${svg('edit')} ${escapeHtml(t('modal.edit'))}</button>`);
+      actions.push(`<button class="btn btn-danger" type="button" data-delete="${escapeHtml(existing.id)}" data-cat="${cat}">${svg('trash')} ${escapeHtml(t('modal.delete'))}</button>`);
+      $('itemPageActions').innerHTML = actions.join('');
+      return;
+    }
+
+    const fieldsHtml = cfg.fields.map((field) => renderField(field, existing ? existing[field.key] : undefined)).join('');
+    $('itemPageBody').innerHTML = `<form id="itemForm" class="form-grid" novalidate>${fieldsHtml}</form>`;
+    $('itemPageFooter').innerHTML = `<button class="btn" type="button" data-page-cancel>${escapeHtml(t('modal.cancel'))}</button><button class="btn btn-primary" form="itemForm" type="submit">${escapeHtml(t(existing ? 'modal.save' : 'modal.create'))}</button>`;
+    $('itemForm').addEventListener('submit', (event) => { event.preventDefault(); submitForm(cat, page.id); });
+    const first = $('itemForm').querySelector('input, textarea, select');
+    if (first) requestAnimationFrame(() => first.focus());
+  };
+
+  const openItemPage = (mode, cat, id) => {
+    if (!CATEGORIES[cat]) return;
+    if (!history.state || !history.state.pwapBase) history.pushState({ pwapBase: true, cat: state.current }, '', location.href);
+    state.itemPage = { mode, cat, id: id || null };
+    history.pushState({ pwapBase: true, cat: state.current, itemPage: { ...state.itemPage } }, '', location.href);
+    renderItemPage();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const returnToLibrary = (useHistory = true) => {
+    if (!state.itemPage) return;
+    if (useHistory && history.state && history.state.itemPage) { history.back(); return; }
+    state.itemPage = null;
+    $('main').classList.remove('item-page-open');
+    $('itemPage').hidden = true;
+    renderAll();
+  };
+
+  const replaceItemPage = (mode, cat, id) => {
+    state.itemPage = { mode, cat, id: id || null };
+    history.replaceState({ pwapBase: true, cat: state.current, itemPage: { ...state.itemPage } }, '', location.href);
+    renderItemPage();
   };
 
   /* ============================================================
