@@ -53,6 +53,17 @@ for icon in manifest.get("icons", []):
 
 index_html = (ROOT / "index.html").read_text(encoding="utf-8")
 
+# UX contracts: accessible control geometry and mobile viewport behavior.
+for required in (
+    'viewport-fit=cover',
+    'button { border-radius: 999px; }',
+    '.mini-btn { border-radius: 50%; }',
+    '@media (hover: none) and (pointer: coarse)',
+    'env(safe-area-inset-bottom)',
+):
+    if required not in index_html:
+        errors.append(f"index.html is missing UX contract: {required}")
+
 # A bare function reference in a command object is evaluated immediately.
 # Functions declared later in the IIFE are still in their temporal dead zone.
 command_block = re.search(r"const COMMANDS\s*=\s*\[(.*?)\n\s*\];", index_html, re.S)
