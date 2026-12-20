@@ -697,6 +697,78 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
 }
 
 
+
+/* Optional card layout stays available; compact list is the intentional default. */
+.items-grid:not(.list-view) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+  border-top: 0;
+}
+.items-grid:not(.list-view) .item-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  min-height: 166px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: var(--bg-card-hover);
+}
+.items-grid:not(.list-view) .item-card:hover {
+  border-color: var(--border-hover);
+  background: var(--bg-active);
+}
+.items-grid:not(.list-view) .card-head {
+  display: flex;
+  grid-column: auto;
+  grid-row: auto;
+  align-items: flex-start;
+}
+.items-grid:not(.list-view) .card-desc,
+.items-grid:not(.list-view) .card-desc.preview {
+  display: -webkit-box;
+  grid-column: auto;
+  grid-row: auto;
+  padding: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.items-grid:not(.list-view) .card-meta {
+  display: flex;
+  grid-column: auto;
+  grid-row: auto;
+  padding: 0;
+  margin-top: auto;
+}
+.items-grid:not(.list-view) .card-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  grid-column: auto;
+  grid-row: auto;
+  opacity: 0;
+  transform: translateY(-2px);
+}
+.items-grid:not(.list-view) .item-card:hover .card-actions,
+.items-grid:not(.list-view) .item-card:focus-within .card-actions,
+@media (hover: none) and (pointer: coarse) {
+  .items-grid:not(.list-view) .card-actions { opacity: 1; transform: none; }
+}
+@media (max-width: 700px) {
+  .items-grid:not(.list-view) { grid-template-columns: 1fr; }
+  .items-grid:not(.list-view) .item-card {
+    display: flex;
+    min-height: 0;
+    padding: 15px;
+    border-radius: 15px;
+  }
+  .items-grid:not(.list-view) .card-actions { opacity: 1; transform: none; }
+}
+
 </style>
 <script id="pwa-update-bootstrap">
 (function () {
@@ -1196,7 +1268,7 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
     current: 'bookmarks',
     lang: 'en',
     theme: 'dark',
-    view: 'grid',
+    view: 'list',
     sort: 'newest',
     query: '',
     favOnly: false,
@@ -1416,12 +1488,12 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
           items: normalizeItems(parsed.items),
           lang: preferences.lang === 'cs' ? 'cs' : 'en',
           theme: preferences.theme === 'light' ? 'light' : 'dark',
-          view: preferences.view === 'list' ? 'list' : 'grid',
+          view: preferences.view === 'grid' ? 'grid' : 'list',
           catFilters: normalizeFilters(preferences.catFilters)
         };
       }
       if (CATEGORY_ORDER.some((cat) => Array.isArray(parsed[cat]))) {
-        return { items: normalizeItems(parsed), lang: 'en', theme: 'dark', view: 'grid', catFilters: defaultFilters() };
+        return { items: normalizeItems(parsed), lang: 'en', theme: 'dark', view: 'list', catFilters: defaultFilters() };
       }
       return null;
     } catch (error) {
@@ -2578,7 +2650,7 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
     state.items = stored ? stored.items : normalizeItems(SEED);
     state.lang = stored ? stored.lang : (document.documentElement.getAttribute('lang') === 'cs' ? 'cs' : 'en');
     state.theme = stored ? stored.theme : (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
-    state.view = stored ? stored.view : 'grid';
+    state.view = stored ? stored.view : 'list';
     state.catFilters = stored ? stored.catFilters : defaultFilters();
     if (!stored) saveToStorage();
 
@@ -2609,7 +2681,7 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
       state.items = normalizeItems(SEED);
       state.lang = 'en';
       state.theme = 'dark';
-      state.view = 'grid';
+      state.view = 'list';
       state.catFilters = defaultFilters();
     } else return;
     undoHistory.past = [];
