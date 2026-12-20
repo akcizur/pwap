@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "Workspace",
+  "short_name": "Workspace",
+  "description": "Personal workspace for bookmarks, prompts, skills and apps.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "categories": ["productivity", "developer", "utilities"],
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Bookmarks", "short_name": "Bookmarks", "url": "./#/bookmarks" },
+    { "name": "Prompts", "short_name": "Prompts", "url": "./#/prompts" },
+    { "name": "Skills", "short_name": "Skills", "url": "./#/skills" },
+    { "name": "App catalog", "short_name": "Apps", "url": "./#/apps" }
+  ]
+}
