@@ -946,7 +946,7 @@ main.item-page-open > #emptyState { display: none !important; }
     </div>
     <section class="item-page" id="itemPage" hidden aria-live="polite">
       <div class="item-page-toolbar">
-        <button class="btn btn-ghost" type="button" data-page-back><span aria-hidden="true">←</span> <span data-i18n="page.back">Back to library</span></button>
+        <button class="btn btn-ghost" type="button" data-page-back><span aria-hidden="true">←</span> <span id="itemPageBackLabel" data-i18n="page.back">Back to library</span></button>
         <div class="item-page-actions" id="itemPageActions"></div>
       </div>
       <header class="item-page-heading">
@@ -1890,6 +1890,7 @@ main.item-page-open > #emptyState { display: none !important; }
     $('main').classList.add('item-page-open');
     $('itemPageActions').innerHTML = '';
     $('itemPageFooter').innerHTML = '';
+    $('itemPageBackLabel').textContent = page.mode === 'detail' ? t('page.back') : t('modal.cancel');
     $('itemPageIcon').innerHTML = svg(cfg.icon);
     $('itemPageTitle').textContent = page.mode === 'edit'
       ? t(`modal.edit.${cat}`)
@@ -2787,6 +2788,13 @@ main.item-page-open > #emptyState { display: none !important; }
 
     loadFilter(state.current);
     syncToolbarUI();
+    const restoredPage = history.state && history.state.itemPage;
+    if (restoredPage && CATEGORIES[restoredPage.cat]) {
+      state.current = restoredPage.cat;
+      state.itemPage = { ...restoredPage };
+      loadFilter(state.current);
+      syncToolbarUI();
+    }
 
     applyTheme();
     applyLang();
