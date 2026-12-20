@@ -946,7 +946,7 @@ main.item-page-open > #emptyState { display: none !important; }
     </div>
     <section class="item-page" id="itemPage" hidden aria-live="polite">
       <div class="item-page-toolbar">
-        <button class="btn btn-ghost" type="button" data-page-back><span aria-hidden="true">←</span> <span data-page-back-label>Back to library</span></button>
+        <button class="btn btn-ghost" type="button" data-page-back><span aria-hidden="true">←</span> <span data-i18n="page.back">Back to library</span></button>
         <div class="item-page-actions" id="itemPageActions"></div>
       </div>
       <header class="item-page-heading">
@@ -1048,6 +1048,7 @@ main.item-page-open > #emptyState { display: none !important; }
       'modal.edit.skills': 'Edit skill', 'modal.new.skills': 'New skill',
       'modal.edit.apps': 'Edit app', 'modal.new.apps': 'New app',
       'modal.cancel': 'Cancel', 'modal.save': 'Save changes', 'modal.create': 'Create',
+      'page.back': 'Back to library',
       'modal.close': 'Close', 'modal.edit': 'Edit', 'modal.delete': 'Delete',
       'modal.open': 'Open link', 'modal.copy.prompt': 'Copy prompt', 'modal.copy.instructions': 'Copy instructions',
       'detail.description': 'Description', 'detail.prompt': 'Prompt', 'detail.instructions': 'Instructions',
@@ -1139,6 +1140,7 @@ main.item-page-open > #emptyState { display: none !important; }
       'modal.edit.skills': 'Upravit skill', 'modal.new.skills': 'Nový skill',
       'modal.edit.apps': 'Upravit aplikaci', 'modal.new.apps': 'Nová aplikace',
       'modal.cancel': 'Zrušit', 'modal.save': 'Uložit změny', 'modal.create': 'Vytvořit',
+      'page.back': 'Zpět do knihovny',
       'modal.close': 'Zavřít', 'modal.edit': 'Upravit', 'modal.delete': 'Smazat',
       'modal.open': 'Otevřít odkaz', 'modal.copy.prompt': 'Kopírovat prompt', 'modal.copy.instructions': 'Kopírovat instrukce',
       'detail.description': 'Popis', 'detail.prompt': 'Prompt', 'detail.instructions': 'Instrukce',
@@ -1956,13 +1958,14 @@ main.item-page-open > #emptyState { display: none !important; }
     state.itemPage = { mode, cat, id: id || null };
     history.pushState({ pwapBase: true, cat: state.current, itemPage: { ...state.itemPage } }, '', location.href);
     renderItemPage();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const returnToLibrary = (useHistory = true) => {
     if (!state.itemPage) return;
     if (useHistory && history.state && history.state.itemPage) { history.back(); return; }
     state.itemPage = null;
+    history.replaceState({ pwapBase: true, cat: state.current }, '', location.href);
     $('main').classList.remove('item-page-open');
     $('itemPage').hidden = true;
     renderAll();
@@ -2359,6 +2362,7 @@ main.item-page-open > #emptyState { display: none !important; }
   const setCategory = (cat, push = true) => {
     if (!CATEGORIES[cat]) return;
     if (cat === state.current && !state.itemPage) return;
+    const wasOnItemPage = Boolean(state.itemPage);
     state.itemPage = null;
     $('main').classList.remove('item-page-open');
     $('itemPage').hidden = true;
@@ -2366,7 +2370,8 @@ main.item-page-open > #emptyState { display: none !important; }
     state.current = cat;
     loadFilter(cat);
     syncToolbarUI();
-    if (push && location.hash !== `#/${cat}`) window.history.pushState({ cat }, '', `#/${cat}`);
+    if (push && location.hash !== `#/${cat}`) window.history.pushState({ pwapBase: true, cat }, '', `#/${cat}`);
+    else if (wasOnItemPage) window.history.replaceState({ pwapBase: true, cat }, '', location.href);
     renderAll();
   };
 
@@ -2375,7 +2380,7 @@ main.item-page-open > #emptyState { display: none !important; }
     renderNav('mobileNavRoot');
     renderMain();
     renderStats();
-    if (state.itemPage) renderItemPage();
+    if (state.itemPage && state.itemPage.mode === 'detail') renderItemPage();
     const toggle = $('viewToggle');
     if (toggle) toggle.innerHTML = state.view === 'grid' ? svg('grid') : svg('list');
   };
