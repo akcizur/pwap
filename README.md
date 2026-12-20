@@ -15,6 +15,8 @@ A fast, bilingual (Czech / English) personal workspace for bookmarks, prompt tem
 ## Features
 
 - Four editable libraries: Bookmarks, Prompts, Skills and App Catalog.
+- Full-page item detail and editing inside the workspace; no item-view or item-edit modal.
+- Browser back / forward navigation between the library, detail pages and edit pages.
 - Per-category search, favorites, sorting and persistent filters.
 - Global fuzzy search and command palette (Ctrl/⌘ + K).
 - Undo / redo for content changes (Ctrl/⌘ + Z, Ctrl/⌘ + Shift + Z).
