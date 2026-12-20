@@ -754,7 +754,10 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
   transform: translateY(-2px);
 }
 .items-grid:not(.list-view) .item-card:hover .card-actions,
-.items-grid:not(.list-view) .item-card:focus-within .card-actions,
+.items-grid:not(.list-view) .item-card:focus-within .card-actions {
+  opacity: 1;
+  transform: none;
+}
 @media (hover: none) and (pointer: coarse) {
   .items-grid:not(.list-view) .card-actions { opacity: 1; transform: none; }
 }
