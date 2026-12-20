@@ -67,6 +67,20 @@ for required in ux_contracts:
     if required not in index_html:
         errors.append(f"index.html is missing UX contract: {required}")
 
+# The list-first experience is the default; grid remains an explicit user choice.
+if "view: 'list'" not in index_html or "state.view = stored ? stored.view : 'list';" not in index_html:
+    errors.append("index.html: compact list must be the default view.")
+if ".items-grid:not(.list-view)" not in index_html:
+    errors.append("index.html: optional grid view styling is missing.")
+
+style_match = re.search(r"<style>(.*?)</style>", index_html, re.S)
+if not style_match:
+    errors.append("index.html: primary stylesheet is missing.")
+else:
+    stylesheet = re.sub(r"/\\*.*?\\*/", "", style_match.group(1), flags=re.S)
+    if stylesheet.count("{") != stylesheet.count("}"):
+        errors.append("index.html: CSS block braces are unbalanced.")
+
 
 class AssetParser(HTMLParser):
     def __init__(self) -> None:
