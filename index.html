@@ -589,8 +589,8 @@ body:has(#globalSearch:focus) .layout {
   transition: filter .16s ease, opacity .16s ease;
 }
 body:has(#globalSearch:focus) .search-results {
-  position: fixed;
-  top: calc(var(--header-h) + 14px);
+  position: absolute;
+  top: calc(100% + 14px);
   left: 50%;
   right: auto;
   width: min(720px, calc(100vw - 32px));
@@ -670,7 +670,7 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--t
   .drawer-panel { border-radius: 0 22px 0 0; background: rgba(14,14,14,.94); backdrop-filter: blur(24px); }
   .search-results { padding: 8px; }
   body:has(#globalSearch:focus) .layout { filter: blur(4px); opacity: .18; }
-  body:has(#globalSearch:focus) .search-results { top: calc(var(--header-h) + 10px); max-height: 68vh; }
+  body:has(#globalSearch:focus) .search-results { top: calc(100% + 10px); max-height: 68vh; }
   .modal-backdrop { padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)); }
   .modal { border-radius: 20px; }
   .modal-body { max-height: calc(100dvh - 190px); }
