@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
 <meta name="color-scheme" content="dark light">
 <meta name="description" content="Personal workspace — bookmarks, prompts, skills and app catalog">
@@ -346,6 +346,49 @@ main { min-width: 0; padding: 26px 28px 56px; }
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ---------- UX hardening: pill controls, touch targets and iOS safe areas ---------- */
+/* All actual buttons use the project's circular / pill control language. */
+button { border-radius: 999px; }
+.btn { border-radius: 999px; }
+.nav-item { border-radius: 999px; }
+.mini-btn { border-radius: 50%; }
+.icon-btn { border-radius: 50%; }
+button:disabled { cursor: not-allowed; opacity: .48; }
+button:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+@supports (padding: max(0px)) {
+  .topbar-inner {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  @media (max-width: 700px) {
+    main {
+      padding-bottom: max(56px, calc(36px + env(safe-area-inset-bottom)));
+    }
+  }
+}
+@media (max-width: 700px) {
+  .btn { min-height: 40px; }
+  .icon-btn { width: 40px; min-width: 40px; height: 40px; padding: 0; }
+  .mini-btn { width: 32px; min-width: 32px; height: 32px; }
+  .nav-item { min-height: 42px; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .card-actions { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 </style>
 <script id="pwa-update-bootstrap">
 (function () {
