@@ -20,6 +20,7 @@ A fast, bilingual (Czech / English) personal workspace for bookmarks, prompt tem
 - Browser back / forward navigation between the library, detail pages and edit pages.
 - Per-category search, favorites, sorting and persistent filters.
 - Global fuzzy search and command palette (Ctrl/⌘ + K).
+- Explicit web search from the command palette with Google and DuckDuckGo (opens in a new tab).
 - Undo / redo for content changes (Ctrl/⌘ + Z, Ctrl/⌘ + Shift + Z).
 - Keyboard help (?), card navigation (J / K) and category switching (1 to 4).
 - Czech / English interface and dark / light themes.
@@ -51,7 +52,7 @@ No Node build, bundler, server, secrets or repository-specific configuration is 
 
 ## Data and privacy
 
-All workspace records stay in this browser's localStorage under workspace.v1. The app does not send saved records to a server. Data is scoped to the current browser profile and site origin; it does not automatically sync between devices.
+All workspace records stay in this browser's localStorage under workspace.v1. The app does not send saved records to a server. Data is scoped to the current browser profile and site origin; it does not automatically sync between devices. Choosing a web-search action sends only the typed search query to the selected search provider; saved workspace records are not included.
 
 - Export a backup JSON regularly, especially before clearing browser data or changing devices.
 - Import replaces the current workspace after confirmation. The operation can be undone in the current tab.

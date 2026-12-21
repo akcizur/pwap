@@ -581,6 +581,8 @@ main { padding: 42px clamp(24px,4vw,64px) 72px; }
 }
 .palette-group-label { padding: 10px 13px 6px; }
 .palette-item { padding: 10px 13px; min-height: 42px; }
+.palette-item.web-search-item { text-decoration: none; }
+.palette-item.web-search-item .palette-meta { margin-left: auto; }
 .palette-icon { border-radius: 50%; }
 body:has(#globalSearch:focus) .layout {
   filter: blur(3px);
@@ -1071,6 +1073,10 @@ main.item-page-open > #emptyState { display: none !important; }
       'toast.storage.error': 'Saving failed. Export your data and free up browser storage.',
       'search.empty': 'No results for "{q}"', 'search.label': 'Search results',
       'palette.items': 'Items', 'palette.actions': 'Actions',
+      'palette.web': 'Search the web',
+      'palette.web.duckduckgo': 'Search with DuckDuckGo',
+      'palette.web.google': 'Search with Google',
+      'palette.web.hint': 'Opens in a new tab',
       'palette.empty.hint': 'Type to search, or pick an action',
       'theme.toggle': 'Toggle theme', 'theme.switchToLight': 'Switch to light theme', 'theme.switchToDark': 'Switch to dark theme',
       'lang.toggle': 'Switch language', 'lang.en': 'EN', 'lang.cs': 'CS',
@@ -1166,6 +1172,10 @@ main.item-page-open > #emptyState { display: none !important; }
       'toast.storage.error': 'Uložení selhalo. Exportujte data a uvolněte místo v úložišti.',
       'search.empty': 'Žádné výsledky pro "{q}"', 'search.label': 'Výsledky hledání',
       'palette.items': 'Položky', 'palette.actions': 'Akce',
+      'palette.web': 'Vyhledávání na webu',
+      'palette.web.duckduckgo': 'Hledat přes DuckDuckGo',
+      'palette.web.google': 'Hledat přes Google',
+      'palette.web.hint': 'Otevře se v nové kartě',
       'palette.empty.hint': 'Pište pro hledání, nebo vyberte akci',
       'theme.toggle': 'Přepnout motiv', 'theme.switchToLight': 'Přepnout na světlý motiv', 'theme.switchToDark': 'Přepnout na tmavý motiv',
       'lang.toggle': 'Přepnout jazyk', 'lang.en': 'EN', 'lang.cs': 'CS',
@@ -2225,6 +2235,14 @@ main.item-page-open > #emptyState { display: none !important; }
   /* ============================================================
      COMMAND PALETTE
      ============================================================ */
+  const webSearchUrl = (query, engine) => {
+    const encoded = encodeURIComponent(String(query || '').trim());
+    if (!encoded) return '';
+    return engine === 'google'
+      ? 'https://www.google.com/search?q=' + encoded
+      : 'https://duckduckgo.com/?q=' + encoded;
+  };
+
   const searchAll = (query) => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
@@ -2343,6 +2361,14 @@ main.item-page-open > #emptyState { display: none !important; }
       });
       html += `</div>`;
     }
+    const duckUrl = webSearchUrl(query, 'duckduckgo');
+    const googleUrl = webSearchUrl(query, 'google');
+    const webLabelDuck = t('palette.web.duckduckgo');
+    const webLabelGoogle = t('palette.web.google');
+    html += `<div class="palette-group"><div class="palette-group-label">${escapeHtml(t('palette.web'))}</div>`;
+    html += `<a class="palette-item web-search-item" role="option" href="${escapeHtml(duckUrl)}" target="_blank" rel="noopener noreferrer" data-web-search="duckduckgo" aria-label="${escapeHtml(webLabelDuck)}: ${escapeHtml(query)}"><span class="palette-icon">${svg('open')}</span><span class="palette-label">${escapeHtml(webLabelDuck)}: ${escapeHtml(query)}</span><span class="palette-meta">${escapeHtml(t('palette.web.hint'))}</span></a>`;
+    html += `<a class="palette-item web-search-item" role="option" href="${escapeHtml(googleUrl)}" target="_blank" rel="noopener noreferrer" data-web-search="google" aria-label="${escapeHtml(webLabelGoogle)}: ${escapeHtml(query)}"><span class="palette-icon">${svg('open')}</span><span class="palette-label">${escapeHtml(webLabelGoogle)}: ${escapeHtml(query)}</span><span class="palette-meta">${escapeHtml(t('palette.web.hint'))}</span></a>`;
+    html += `</div>`;
     if (!html) html = `<div class="palette-empty">${escapeHtml(t('search.empty').replace('{q}', query))}</div>`;
     box.innerHTML = html;
     box.classList.add('show');
@@ -2567,7 +2593,15 @@ main.item-page-open > #emptyState { display: none !important; }
     if (navItem) { setCategory(navItem.dataset.cat); if (window.innerWidth <= 700) closeDrawer(); return; }
 
     const paletteItem = target.closest('.palette-item');
-    if (paletteItem) { event.preventDefault(); executePaletteItem(paletteItem); return; }
+    if (paletteItem) {
+      if (paletteItem.dataset.webSearch) {
+        window.setTimeout(() => { closePalette(); $('globalSearch').value = ''; }, 0);
+        return; // Let the browser open the external search link in a new tab.
+      }
+      event.preventDefault();
+      executePaletteItem(paletteItem);
+      return;
+    }
 
     const favBtn = target.closest('[data-fav]');
     if (favBtn) { event.stopPropagation(); toggleFavorite(favBtn.dataset.cat, favBtn.dataset.fav); return; }
@@ -2787,7 +2821,8 @@ main.item-page-open > #emptyState { display: none !important; }
     else if (event.key === 'Enter') {
       event.preventDefault();
       const el = items[state.palette.index];
-      if (el) executePaletteItem(el);
+      if (el && el.dataset.webSearch) el.click();
+      else if (el) executePaletteItem(el);
     } else if (event.key === 'Escape') { closePalette(); gs.blur(); }
   });
 
