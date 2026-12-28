@@ -1436,7 +1436,7 @@ main.item-page-open > #emptyState { display: none !important; }
       const folded = character
         .toLocaleLowerCase()
         .normalize('NFD')
-        .replace(/\\p{M}/gu, '');
+        .replace(/\p{M}/gu, '');
 
       for (let j = 0; j < folded.length; j++) {
         normalized += folded[j];

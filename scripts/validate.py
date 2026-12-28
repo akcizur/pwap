@@ -148,7 +148,7 @@ if "https://duckduckgo.com/?q=" not in index_html or "https://www.google.com/sea
     errors.append("Web search provider URLs are missing.")
 if "const normalizeSearchText = (value) =>" not in index_html:
     errors.append("Accent-insensitive search normalization is missing.")
-if ".normalize('NFD')" not in index_html or ".replace(/\\\\p{M}/gu, '')" not in index_html:
+if ".normalize('NFD')" not in index_html or ".replace(/\\p{M}/gu, '')" not in index_html:
     errors.append("Unicode diacritic folding is missing.")
 if "workspace.v1" not in index_html:
     errors.append("The established localStorage key is missing; existing user data may not migrate.")
