@@ -2621,6 +2621,8 @@ button, .btn, .chip, .nav-item, .palette-item, .recent-item, .tag-button { borde
     $('overviewToggle').setAttribute('aria-label', t('app.a11y.openOverview'));
     $('overviewToggle').title = t('app.a11y.openOverview');
     $('footerShortcutKey').textContent = modKey + 'K';
+    $('footerStatusText').textContent = t(navigator.onLine ? 'footer.online' : 'footer.offline');
+    $('footerStatusDot').classList.toggle('is-offline', !navigator.onLine);
     $('appearanceToggle').setAttribute('aria-label', t('appearance.choose'));
     $('appearanceToggle').title = t('appearance.choose');
     $('closeAppearance').setAttribute('aria-label', t('a11y.close'));
