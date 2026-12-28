@@ -76,8 +76,17 @@
   --pw-space-4: 16px;
   --pw-space-5: 20px;
   --pw-space-6: 24px;
-  --pw-space-7: 28px;
-  --pw-space-8: 32px;
+  --pw-space-7: 32px;
+  --pw-space-8: 40px;
+  --pw-space-9: 48px;
+  --pw-space-10: 64px;
+
+  --pw-header-height: 60px;
+  --pw-footer-height: 36px;
+  --pw-sidebar-left: 248px;
+  --pw-sidebar-right: 320px;
+  --pw-layout-max: 1680px;
+  --pw-page-gutter: clamp(24px, 3vw, 48px);
 
   --pw-control-size: 44px;
   --pw-radius-control: 8px;
@@ -143,9 +152,9 @@
   --shadow-search: var(--pw-shadow-overlay);
   --shadow-toast: 0 8px 26px rgba(0,0,0,.30);
   --shadow-drawer: 12px 0 36px rgba(0,0,0,.28);
-  --header-h: 64px;
-  --left-w: 224px;
-  --right-w: 224px;
+  --header-h: var(--pw-header-height);
+  --left-w: var(--pw-sidebar-left);
+  --right-w: var(--pw-sidebar-right);
   --radius: var(--pw-radius-card);
   --radius-sm: var(--pw-radius-control);
 
@@ -1503,6 +1512,205 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
 .page-head h1,.item-page-heading h1,.card-title,.empty h3{color:var(--pw-text-primary)}.page-sub,.card-sub,.stat-label,.detail-label{color:var(--pw-text-muted)}.item-page-body{max-width:var(--pw-line-long)}.appearance-modal{border-radius:var(--pw-radius-card)}
 @media(max-width:700px){.btn,.chip,.icon-btn,.mini-btn,.tag-button,.lang-toggle{min-height:44px}.icon-btn,.mini-btn{width:44px;min-width:44px;height:44px}.top-actions #newBtn{width:44px;min-width:44px;padding:0;justify-content:center}}
 
+
+/* PWAP shell standard — one spacing scale, one header/footer rhythm, two coordinated side panels. */
+:root {
+  --pw-header-height: 60px;
+  --pw-footer-height: 36px;
+  --pw-sidebar-left: 248px;
+  --pw-sidebar-right: 320px;
+  --pw-layout-max: 1680px;
+  --pw-page-gutter: clamp(24px, 3vw, 48px);
+  --header-h: var(--pw-header-height);
+  --left-w: var(--pw-sidebar-left);
+  --right-w: var(--pw-sidebar-right);
+}
+html { scroll-padding-top: calc(var(--pw-header-height) + var(--pw-space-4)); }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.topbar { height: var(--pw-header-height); min-height: var(--pw-header-height); flex: 0 0 var(--pw-header-height); }
+.topbar-inner {
+  width: 100%;
+  max-width: var(--pw-layout-max);
+  padding-inline: clamp(16px, 2vw, 28px);
+  gap: var(--pw-space-4);
+}
+.layout {
+  width: 100%;
+  max-width: var(--pw-layout-max);
+  flex: 1 0 auto;
+  grid-template-columns: var(--pw-sidebar-left) minmax(0, 1fr) var(--pw-sidebar-right);
+  min-height: calc(100vh - var(--pw-header-height) - var(--pw-footer-height));
+  min-height: calc(100dvh - var(--pw-header-height) - var(--pw-footer-height));
+}
+.left-sidebar {
+  top: var(--pw-header-height);
+  height: calc(100dvh - var(--pw-header-height) - var(--pw-footer-height));
+  padding: var(--pw-space-6) var(--pw-space-3) var(--pw-space-5);
+}
+.nav-group + .nav-group { margin-top: var(--pw-space-6); }
+.side-label { padding-inline: var(--pw-space-3); padding-bottom: var(--pw-space-2); }
+.nav-item { min-height: var(--pw-control-size); padding-inline: var(--pw-space-3); border-radius: var(--pw-radius-pill); }
+.sidebar-footer { gap: var(--pw-space-2); padding-top: var(--pw-space-6); }
+.sidebar-footer .btn { min-height: var(--pw-control-size); height: var(--pw-control-size); padding-inline: var(--pw-space-3); }
+main { padding: var(--pw-space-8) var(--pw-page-gutter) var(--pw-space-10); }
+.page-head { margin-bottom: var(--pw-space-6); }
+.toolbar { gap: var(--pw-space-2); margin-bottom: var(--pw-space-4); }
+.items-grid { gap: 0; }
+.right-sidebar {
+  top: var(--pw-header-height);
+  height: calc(100dvh - var(--pw-header-height) - var(--pw-footer-height));
+  padding: var(--pw-space-6) var(--pw-space-5) var(--pw-space-8);
+}
+.overview-toggle { display: none; }
+.app-footer {
+  position: relative;
+  z-index: 20;
+  flex: 0 0 var(--pw-footer-height);
+  min-height: var(--pw-footer-height);
+  border-top: 1px solid var(--pw-border);
+  background: var(--pw-canvas);
+  color: var(--pw-text-muted);
+}
+.app-footer-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-3);
+  width: 100%;
+  max-width: var(--pw-layout-max);
+  min-height: var(--pw-footer-height);
+  margin: 0 auto;
+  padding-inline: clamp(16px, 2vw, 28px);
+  font-size: 10px;
+  line-height: 1.2;
+}
+.footer-status, .footer-shortcut { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.footer-status { color: var(--pw-text-secondary); font-weight: 600; }
+.footer-status-dot { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: var(--pw-accent); }
+.footer-status-dot.is-offline { background: var(--pw-text-muted); }
+.footer-divider { width: 1px; height: 12px; background: var(--pw-border-strong); }
+.footer-storage { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.footer-spacer { flex: 1; }
+.footer-shortcut { color: var(--pw-text-muted); }
+.footer-shortcut kbd { padding: 2px 6px; border: 1px solid var(--pw-border); border-radius: var(--pw-radius-pill); font: inherit; }
+.right-drawer-backdrop {
+  position: fixed;
+  inset: var(--pw-header-height) 0 calc(var(--pw-footer-height) + env(safe-area-inset-bottom, 0px));
+  z-index: 108;
+  background: var(--backdrop-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--pw-motion-base) var(--pw-ease);
+}
+.right-drawer-backdrop.show { opacity: 1; pointer-events: auto; }
+@media (max-width: 1200px) {
+  :root { --pw-sidebar-left: 224px; }
+  .layout { grid-template-columns: var(--pw-sidebar-left) minmax(0, 1fr) var(--pw-sidebar-right); }
+  main { padding-inline: clamp(20px, 3vw, 36px); }
+}
+@media (max-width: 1024px) {
+  .layout { grid-template-columns: var(--pw-sidebar-left) minmax(0, 1fr); }
+  .right-sidebar {
+    position: fixed;
+    top: var(--pw-header-height);
+    right: 0;
+    bottom: var(--pw-footer-height);
+    z-index: 111;
+    display: block;
+    width: min(var(--pw-sidebar-right), calc(100vw - 48px));
+    height: auto;
+    max-height: none;
+    overflow: auto;
+    padding: var(--pw-space-6) var(--pw-space-5) var(--pw-space-8);
+    border: 1px solid var(--pw-border-strong);
+    border-right: 0;
+    border-radius: 20px 0 0 20px;
+    background: var(--pw-surface-overlay);
+    box-shadow: var(--pw-shadow-overlay);
+    transform: translateX(104%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform var(--pw-motion-base) var(--pw-ease), visibility var(--pw-motion-base);
+  }
+  .right-sidebar.is-drawer-open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .overview-toggle { display: inline-flex; }
+  .right-sidebar .recent-item { min-height: var(--pw-control-size); }
+  .right-drawer-backdrop { display: block; }
+}
+@media (max-width: 700px) {
+  :root { --pw-header-height: 60px; --header-h: var(--pw-header-height); --left-w: 0px; }
+  .topbar-inner { padding-inline: max(12px, env(safe-area-inset-left)); gap: var(--pw-space-2); }
+  .menu-toggle { display: inline-flex; }
+  .brand { gap: var(--pw-space-2); }
+  .layout { display: block; min-height: calc(100vh - var(--pw-header-height) - var(--pw-footer-height)); min-height: calc(100dvh - var(--pw-header-height) - var(--pw-footer-height)); }
+  main { padding: var(--pw-space-6) 16px var(--pw-space-8); }
+  .page-head { margin-bottom: var(--pw-space-5); }
+  .toolbar { gap: var(--pw-space-2); }
+  .left-sidebar { display: none; }
+  .mobile-drawer {
+    position: fixed;
+    inset: var(--pw-header-height) 0 calc(var(--pw-footer-height) + env(safe-area-inset-bottom, 0px));
+    z-index: 110;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--backdrop-bg);
+    transition: opacity var(--pw-motion-base) var(--pw-ease), visibility var(--pw-motion-base);
+  }
+  .mobile-drawer.show { display: block; visibility: visible; opacity: 1; pointer-events: auto; }
+  .drawer-panel {
+    width: min(320px, calc(100vw - 48px));
+    height: 100%;
+    overflow: auto;
+    padding: var(--pw-space-6) var(--pw-space-3) var(--pw-space-8);
+    border: 1px solid var(--pw-border-strong);
+    border-left: 0;
+    border-radius: 0 20px 20px 0;
+    background: var(--pw-surface-overlay);
+    box-shadow: var(--pw-shadow-overlay);
+    transform: translateX(-104%);
+    transition: transform var(--pw-motion-base) var(--pw-ease);
+  }
+  .mobile-drawer.show .drawer-panel { transform: translateX(0); }
+  .right-sidebar { bottom: calc(var(--pw-footer-height) + env(safe-area-inset-bottom, 0px)); width: min(360px, calc(100vw - 48px)); }
+  .right-drawer-backdrop { inset: var(--pw-header-height) 0 calc(var(--pw-footer-height) + env(safe-area-inset-bottom, 0px)); }
+  .items-grid { display: flex; }
+  .item-card, .list-view .item-card { grid-template-columns: minmax(0,1fr) auto; gap: var(--pw-space-2) var(--pw-space-3); }
+  .card-actions, .list-view .card-actions { gap: var(--pw-space-1); }
+  .search-results { padding: var(--pw-space-2); }
+  body:has(#globalSearch:focus) .app-footer { opacity: .25; pointer-events: none; }
+  .app-footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .app-footer-inner { min-height: var(--pw-footer-height); gap: var(--pw-space-2); padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+  .footer-storage { max-width: 48vw; }
+  .footer-shortcut { display: none; }
+}
+@media (max-width: 390px) {
+  .app-footer-inner { gap: 7px; font-size: 9px; }
+  .footer-divider { display: none; }
+  .footer-storage { max-width: 42vw; }
+}
+@media (max-width: 700px) {
+  main.item-page-open { padding: var(--pw-space-6) 16px var(--pw-space-8); }
+  .item-page-footer { margin-inline: -16px; padding-inline: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-drawer, .drawer-panel, .right-sidebar, .right-drawer-backdrop { transition: none !important; }
+}
+
+/* Action controls stay circular or capsule-shaped in every visual preset. */
+button, .btn, .chip, .nav-item, .palette-item, .recent-item, .tag-button { border-radius: var(--pw-radius-pill); }
+.icon-btn, .mini-btn, .install-dismiss { border-radius: 50%; }
+.style-option, .appearance-mode button { border-radius: var(--pw-radius-pill); }
+
 </style>
 <script id="pwa-update-bootstrap">
 (function () {
@@ -1561,6 +1769,9 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
       </button>
       <button class="btn btn-ghost icon-btn install-dismiss" id="installDismissBtn" type="button" hidden aria-label="Dismiss install offer" title="Dismiss install offer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <button class="btn icon-btn overview-toggle" id="overviewToggle" type="button" aria-label="Open overview" aria-expanded="false" aria-controls="rightSidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M7 8h3M7 12h3M7 16h3"/></svg>
       </button>
       <button class="btn lang-toggle" id="langToggle" aria-label="Switch language" title="Switch language">EN</button>
       <button class="btn icon-btn" id="appearanceToggle" type="button" aria-label="Choose appearance" title="Choose appearance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a1.8 1.8 0 0 0 1.2-3.1 1.7 1.7 0 0 1 1.1-2.9H18a3 3 0 0 0 3-3c0-5-4-9-9-9Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="16" cy="8.5" r="1"/></svg></button>
@@ -1645,10 +1856,24 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
     </section>
   </main>
 
-  <aside class="right-sidebar" aria-label="Overview">
+  <aside class="right-sidebar" id="rightSidebar" tabindex="-1" aria-label="Overview" aria-hidden="false">
     <div id="statsRoot"></div>
   </aside>
 </div>
+
+<div class="right-drawer-backdrop" id="rightDrawerBackdrop" aria-hidden="true"></div>
+<footer class="app-footer" aria-label="Workspace status">
+  <div class="app-footer-inner">
+    <div class="footer-status" role="status" aria-live="polite">
+      <span class="footer-status-dot" id="footerStatusDot" aria-hidden="true"></span>
+      <span id="footerStatusText" data-i18n="footer.online">Online</span>
+    </div>
+    <span class="footer-divider" aria-hidden="true"></span>
+    <span class="footer-storage" data-i18n="footer.local">Saved only in this browser</span>
+    <span class="footer-spacer"></span>
+    <span class="footer-shortcut"><kbd id="footerShortcutKey">⌘K</kbd><span data-i18n="footer.search">Search</span></span>
+  </div>
+</footer>
 
 <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
   <div class="modal">
@@ -1700,6 +1925,9 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
       'app.new': 'New', 'app.nav.library': 'Library',
       'app.footer.export': 'Export JSON', 'app.footer.import': 'Import JSON', 'app.footer.reset': 'Reset workspace',
       'app.a11y.openNav': 'Open navigation',
+      'app.a11y.openOverview': 'Open overview',
+      'footer.online': 'Online', 'footer.offline': 'Offline',
+      'footer.local': 'Saved only in this browser', 'footer.search': 'Search',
       'cat.bookmarks': 'Bookmarks', 'cat.prompts': 'Prompts', 'cat.skills': 'Skills', 'cat.apps': 'App Catalog',
       'sub.bookmarks': 'Saved links and references', 'sub.prompts': 'Reusable prompt templates',
       'sub.skills': 'Reusable capabilities & instructions', 'sub.apps': 'Apps and tools in your stack',
@@ -1800,6 +2028,9 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
       'app.new': 'Nový', 'app.nav.library': 'Knihovna',
       'app.footer.export': 'Exportovat JSON', 'app.footer.import': 'Importovat JSON', 'app.footer.reset': 'Resetovat workspace',
       'app.a11y.openNav': 'Otevřít navigaci',
+      'app.a11y.openOverview': 'Otevřít přehled',
+      'footer.online': 'Online', 'footer.offline': 'Offline',
+      'footer.local': 'Ukládá se pouze v tomto prohlížeči', 'footer.search': 'Hledat',
       'cat.bookmarks': 'Záložky', 'cat.prompts': 'Prompty', 'cat.skills': 'Skilly', 'cat.apps': 'Katalog aplikací',
       'sub.bookmarks': 'Uložené odkazy a reference', 'sub.prompts': 'Znovupoužitelné šablony promptů',
       'sub.skills': 'Znovupoužitelné schopnosti a instrukce', 'sub.apps': 'Aplikace a nástroje ve vašem stacku',
@@ -2387,6 +2618,9 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
     $('globalSearch').setAttribute('aria-label', t('app.search.label'));
     $('searchResults').setAttribute('aria-label', t('search.label'));
     $('menuToggle').setAttribute('aria-label', t('app.a11y.openNav'));
+    $('overviewToggle').setAttribute('aria-label', t('app.a11y.openOverview'));
+    $('overviewToggle').title = t('app.a11y.openOverview');
+    $('footerShortcutKey').textContent = modKey + 'K';
     $('appearanceToggle').setAttribute('aria-label', t('appearance.choose'));
     $('appearanceToggle').title = t('appearance.choose');
     $('closeAppearance').setAttribute('aria-label', t('a11y.close'));
@@ -3325,6 +3559,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
      ============================================================ */
   const openDrawer = () => {
     if ($('mobileDrawer').classList.contains('show')) return;
+    if ($('rightSidebar').classList.contains('is-drawer-open')) closeRightDrawer();
     state.focusStack.push(document.activeElement);
     $('mobileDrawer').classList.add('show');
     $('mobileDrawer').setAttribute('aria-hidden', 'false');
@@ -3340,10 +3575,45 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
     $('menuToggle').setAttribute('aria-expanded', 'false');
     const focus = state.focusStack.pop();
     if (focus && typeof focus.focus === 'function' && document.body.contains(focus)) { try { focus.focus(); } catch (e) {} }
-    if (!$('itemModal').classList.contains('show') && !$('confirmModal').classList.contains('show') && !$('shortcutsModal').classList.contains('show')) {
+    if (!$('rightSidebar').classList.contains('is-drawer-open') && !document.querySelector('.modal-backdrop.show')) {
       document.body.classList.remove('no-scroll');
     }
   };
+  const openRightDrawer = () => {
+    if (window.innerWidth > 1024 || $('rightSidebar').classList.contains('is-drawer-open')) return;
+    if ($('mobileDrawer').classList.contains('show')) closeDrawer();
+    state.focusStack.push(document.activeElement);
+    $('rightSidebar').classList.add('is-drawer-open');
+    $('rightSidebar').setAttribute('aria-hidden', 'false');
+    $('rightDrawerBackdrop').classList.add('show');
+    $('rightDrawerBackdrop').setAttribute('aria-hidden', 'false');
+    $('overviewToggle').setAttribute('aria-expanded', 'true');
+    document.body.classList.add('no-scroll');
+    const firstItem = $('rightSidebar').querySelector('button, a, [tabindex]:not([tabindex="-1"])');
+    if (firstItem) firstItem.focus();
+    else $('rightSidebar').focus();
+  };
+  const closeRightDrawer = () => {
+    if (!$('rightSidebar').classList.contains('is-drawer-open')) return;
+    $('rightSidebar').classList.remove('is-drawer-open');
+    $('rightSidebar').setAttribute('aria-hidden', 'true');
+    $('rightDrawerBackdrop').classList.remove('show');
+    $('rightDrawerBackdrop').setAttribute('aria-hidden', 'true');
+    $('overviewToggle').setAttribute('aria-expanded', 'false');
+    const focus = state.focusStack.pop();
+    if (focus && typeof focus.focus === 'function' && document.body.contains(focus)) { try { focus.focus(); } catch (e) {} }
+    if (!$('mobileDrawer').classList.contains('show') && !document.querySelector('.modal-backdrop.show')) {
+      document.body.classList.remove('no-scroll');
+    }
+  };
+  const syncResponsivePanels = () => {
+    const isDesktop = window.innerWidth > 1024;
+    if (isDesktop && $('rightSidebar').classList.contains('is-drawer-open')) closeRightDrawer();
+    if (isDesktop) $('rightSidebar').setAttribute('aria-hidden', 'false');
+    else if (!$('rightSidebar').classList.contains('is-drawer-open')) $('rightSidebar').setAttribute('aria-hidden', 'true');
+  };
+  window.addEventListener('resize', syncResponsivePanels);
+  syncResponsivePanels();
 
   /* ============================================================
      CARD NAVIGATION (j/k)
@@ -3409,6 +3679,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
       if (cat !== state.current) { saveCurrentFilter(); state.current = cat; loadFilter(cat); syncToolbarUI(); window.history.replaceState({ cat }, '', `#/${cat}`); renderAll(); }
       closePalette(); $('globalSearch').value = '';
       openDetail(cat, id);
+      if ($('rightSidebar').classList.contains('is-drawer-open')) closeRightDrawer();
       return;
     }
 
@@ -3448,6 +3719,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
     if (target.id === 'shortcutsModal') closeModal('shortcutsModal');
     if (target.id === 'appearanceModal') closeModal('appearanceModal');
     if (target.id === 'mobileDrawer') closeDrawer();
+    if (target.id === 'rightDrawerBackdrop') closeRightDrawer();
     if (!target.closest('.search-wrap')) { closePalette(); if ($('globalSearch').value) $('globalSearch').value = ''; }
   });
 
@@ -3459,6 +3731,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
     const shortcutsOpen = $('shortcutsModal').classList.contains('show');
     const appearanceOpen = $('appearanceModal').classList.contains('show');
     const drawerOpen = $('mobileDrawer').classList.contains('show');
+    const rightDrawerOpen = $('rightSidebar').classList.contains('is-drawer-open');
 
     // Global shortcuts
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -3477,6 +3750,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
       if (appearanceOpen) { closeModal('appearanceModal'); return; }
       if (itemOpen) { if (state.itemPage && history.state && history.state.itemPage) history.back(); else returnToLibrary(false); return; }
       if (drawerOpen) { closeDrawer(); return; }
+      if (rightDrawerOpen) { closeRightDrawer(); return; }
       if ($('searchResults').classList.contains('show')) { closePalette(); return; }
     }
 
@@ -3484,7 +3758,8 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
       const container = confirmOpen ? $('confirmModal').querySelector('.modal')
         : shortcutsOpen ? $('shortcutsModal').querySelector('.modal')
         : appearanceOpen ? $('appearanceModal').querySelector('.modal')
-        : drawerOpen ? $('mobileDrawer').querySelector('.drawer-panel') : null;
+        : drawerOpen ? $('mobileDrawer').querySelector('.drawer-panel')
+        : rightDrawerOpen ? $('rightSidebar') : null;
       if (container) trapFocus(container, event);
     }
 
@@ -3493,7 +3768,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
     const card = focusedCard();
     const inModal = (itemOpen && !state.itemPage) || confirmOpen || shortcutsOpen || appearanceOpen;
 
-    if (!inModal && !drawerOpen) {
+    if (!inModal && !drawerOpen && !rightDrawerOpen) {
       // ? help
       if (event.key === '?') { event.preventDefault(); openShortcuts(); return; }
       // N new
@@ -3626,6 +3901,9 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
   $('menuToggle').addEventListener('click', () => {
     if ($('mobileDrawer').classList.contains('show')) closeDrawer(); else openDrawer();
   });
+  $('overviewToggle').addEventListener('click', () => {
+    if ($('rightSidebar').classList.contains('is-drawer-open')) closeRightDrawer(); else openRightDrawer();
+  });
 
   /* ---------- Import ---------- */
   $('importFile').addEventListener('change', (event) => {
@@ -3751,11 +4029,16 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
   refreshInstallOffer = updateInstallOffer;
   const updateOnlineStatus = () => {
     if (!offlineBanner) return;
-    offlineBanner.classList.toggle('show', !navigator.onLine);
+    const online = navigator.onLine;
+    offlineBanner.classList.toggle('show', !online);
     const label = offlineBanner.querySelector('span');
     if (label) label.textContent = state.lang === 'cs'
       ? 'Jste offline. Vaše data zůstávají v tomto zařízení.'
       : 'You are offline. Your data stays on this device.';
+    const footerStatus = $('footerStatusText');
+    const footerDot = $('footerStatusDot');
+    if (footerStatus) footerStatus.textContent = t(online ? 'footer.online' : 'footer.offline');
+    if (footerDot) footerDot.classList.toggle('is-offline', !online);
   };
 
   window.addEventListener('beforeinstallprompt', (event) => {

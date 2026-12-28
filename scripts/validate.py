@@ -141,9 +141,15 @@ for token in (
 ):
     if token not in dark_tokens:
         fail(f"Design token block is missing {token}.")
-for number in range(1, 9):
+for number in range(1, 11):
     if f"--pw-space-{number}" not in dark_tokens:
         fail(f"Design token block is missing --pw-space-{number}.")
+for token in (
+    "--pw-header-height", "--pw-footer-height", "--pw-sidebar-left",
+    "--pw-sidebar-right", "--pw-layout-max", "--pw-page-gutter",
+):
+    if token not in dark_tokens:
+        fail(f"Shell layout token block is missing {token}.")
 
 # Category colors are aliases of the one active accent. Danger remains semantic.
 for name in ("blue", "green", "yellow", "purple", "pink"):
@@ -170,9 +176,26 @@ for required in (
     "const persistEditorDraft = () =>",
     "getEditorDraft(page)",
     "itemPageDraftStatus",
+    'id="overviewToggle"',
+    'id="rightSidebar"',
+    'id="rightDrawerBackdrop"',
+    'class="app-footer"',
+    "const openRightDrawer = () =>",
+    "const closeRightDrawer = () =>",
+    "--pw-header-height",
+    "--pw-footer-height",
+    "--pw-sidebar-left",
+    "--pw-sidebar-right",
 ):
     if required not in index_html and required not in stylesheet:
         fail(f"index.html is missing UX contract: {required}")
+
+if ".right-sidebar.is-drawer-open" not in stylesheet or ".mobile-drawer.show .drawer-panel" not in stylesheet:
+    fail("Responsive left/right drawer motion and open states are missing.")
+if ".app-footer" not in stylesheet or "footerStatusText" not in index_html:
+    fail("Persistent global status footer is missing.")
+if "border-radius: var(--pw-radius-pill)" not in stylesheet or "border-radius: 50%" not in stylesheet:
+    fail("Action controls must use capsule or circular geometry.")
 
 if "view: 'list'" not in index_html or "state.view = stored ? stored.view : 'list';" not in index_html:
     fail("index.html: compact list must be the default view.")
@@ -327,8 +350,8 @@ for asset in parser.assets:
         fail(f"Missing local HTML asset: {asset}")
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-if "workspace-v15" not in sw:
-    fail("Service-worker cache version was not bumped to workspace-v15.")
+if "workspace-v16" not in sw:
+    fail("Service-worker cache version was not bumped to workspace-v16.")
 for asset in ("./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"):
     if asset not in sw:
         fail(f"Service-worker core cache is missing {asset}.")

@@ -62,10 +62,30 @@ Spacing follows a 4px base grid:
 | `--pw-space-4` | 16px |
 | `--pw-space-5` | 20px |
 | `--pw-space-6` | 24px |
-| `--pw-space-7` | 28px |
-| `--pw-space-8` | 32px |
+| `--pw-space-7` | 32px |
+| `--pw-space-8` | 40px |
+| `--pw-space-9` | 48px |
+| `--pw-space-10` | 64px |
 
-Interactive targets use a minimum 44px control height. Controls and cards use an 8px maximum radius; full pill shapes are reserved for genuinely compact status/count treatments. The default list separates records with a hairline border. Grid cards use the same 8px radius and a 1px border, without decorative shadows.
+Interactive targets use a minimum 44px control height. Action buttons and navigation controls are capsule-shaped; icon-only controls are circular. Inputs and content surfaces use the active visual preset's radius tokens. The default list separates records with a hairline border. Grid cards use the active card radius and a restrained border, without decorative shadows.
+
+
+## Shell layout, navigation and responsive panels
+
+The application shell uses one shared geometry contract. The header is 60px high, the global status footer is 36px high, the desktop navigation rail is 248px, and the overview rail is 320px. The content region grows between the rails and is capped at 1680px. At widths up to 1200px the left rail compresses to 224px; at 1024px and below the overview rail becomes a right-side drawer; at 700px and below both rails become independent off-canvas drawers and the content uses a 16px horizontal gutter.
+
+| Shell token | Value | Purpose |
+|---|---:|---|
+| `--pw-header-height` | 60px | Sticky top navigation |
+| `--pw-footer-height` | 36px | Persistent connection/storage status |
+| `--pw-sidebar-left` | 248px / 224px compact | Category navigation |
+| `--pw-sidebar-right` | 320px | Overview, statistics and recent items |
+| `--pw-layout-max` | 1680px | Maximum shell width |
+| `--pw-page-gutter` | `clamp(24px, 3vw, 48px)` | Desktop content inset |
+
+The left drawer enters from the left; the overview drawer enters from the right. Only one drawer is open at a time. Both close with Escape or backdrop activation, restore focus to the invoking control, lock background scrolling while open, and trap keyboard focus. The right rail remains in the same DOM location so its statistics and recent-item actions retain one source of truth. The footer distinguishes network availability from data storage: records remain local to the current browser profile in both online and offline states.
+
+The footer, panels and header respect safe-area insets. Motion uses the shared 200ms ease curve and is disabled for users who request reduced motion. The mobile app shell reserves room for the bottom status area rather than allowing drawers to cover it.
 
 ## Motion and interaction
 
