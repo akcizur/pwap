@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-accent="blue">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
 <meta name="description" content="Personal workspace — bookmarks, prompts, skills and app catalog">
 <title>Workspace</title>
@@ -30,59 +30,235 @@
     var lang = (s && s.lang) || ((navigator.language || 'en').toLowerCase().indexOf('cs') === 0 ? 'cs' : 'en');
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.setAttribute('lang', lang);
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#ffffff' : '#000000');
   } catch (e) {}
 })();
 </script>
 <style>
 :root {
   color-scheme: dark;
-  --bg: #0a0a0a; --bg-elevated: #171717; --bg-input: #111; --bg-card: #101010;
-  --bg-card-hover: #141414; --bg-hover: #242424; --bg-active: #1b1b1b;
-  --bg-code: #0c0c0c; --bg-modal: #111; --bg-modal-foot: #0d0d0d;
-  --bg-tag: #151515; --bg-count: #1a1a1a; --bg-count-active: #2a2a2a;
-  --bg-drawer: #0d0d0d; --bg-empty: #0c0c0c;
-  --border: #222; --border-2: #2c2c2c; --border-hover: #3c3c3c;
-  --border-focus: #494949; --border-strong: #333; --border-subtle: #1e1e1e;
-  --text: #f5f5f5; --text-strong: #e4e4e7; --body: #a1a1aa;
-  --muted: #71717a; --dim: #52525a; --placeholder: #696970; --subtle: #85858c;
-  --topbar-bg: rgba(10, 10, 10, .88); --backdrop-bg: rgba(0, 0, 0, .7);
-  --accent-blue: #7dd3fc; --accent-blue-bg: #0c2a3d; --accent-blue-line: #1e4a66;
-  --accent-green: #4ade80; --accent-green-bg: #062c18; --accent-green-line: #14532d;
-  --accent-yellow: #fbbf24; --accent-yellow-bg: #2a1e08; --accent-yellow-line: #6b4a12;
-  --accent-purple: #c4b5fd; --accent-purple-bg: #1e1638; --accent-purple-line: #3b2a6b;
-  --accent-pink: #f9a8d4; --accent-pink-bg: #331427; --accent-pink-line: #6b2549;
-  --accent-red: #fca5a5; --accent-red-bg: #2b1111; --accent-red-line: #7f1d1d;
-  --shadow-modal: 0 22px 80px rgba(0, 0, 0, .6);
-  --shadow-search: 0 18px 55px rgba(0, 0, 0, .55);
-  --shadow-toast: 0 8px 30px rgba(0, 0, 0, .5);
-  --shadow-drawer: 20px 0 55px rgba(0, 0, 0, .4);
-  --header-h: 58px; --left-w: 250px; --right-w: 260px;
-  --radius: 10px; --radius-sm: 8px;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
+
+  /* PWAP design tokens: the only source of truth for theme and component roles. */
+  --pw-canvas: #000000;
+  --pw-surface: #080808;
+  --pw-surface-raised: #111111;
+  --pw-surface-overlay: #151515;
+  --pw-text-primary: #f5f5f5;
+  --pw-text-secondary: #a3a3a3;
+  --pw-text-muted: #858585;
+  --pw-border: rgba(255,255,255,.10);
+  --pw-border-strong: rgba(255,255,255,.16);
+  --pw-accent: #9dc2ff;
+  --pw-accent-contrast: #07111f;
+  --pw-accent-soft: rgba(157,194,255,.12);
+  --pw-accent-line: rgba(157,194,255,.30);
+  --pw-danger: #e0a0a0;
+  --pw-danger-soft: rgba(180,80,80,.11);
+  --pw-danger-line: rgba(220,120,120,.22);
+
+  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --pw-type-caption: 11px;
+  --pw-type-body: 13px;
+  --pw-type-section: 16px;
+  --pw-type-display: clamp(29px, 3vw, 38px);
+  --pw-line-long: 75ch;
+
+  --pw-space-1: 4px;
+  --pw-space-2: 8px;
+  --pw-space-3: 12px;
+  --pw-space-4: 16px;
+  --pw-space-5: 20px;
+  --pw-space-6: 24px;
+  --pw-space-7: 28px;
+  --pw-space-8: 32px;
+
+  --pw-control-size: 44px;
+  --pw-radius-control: 8px;
+  --pw-radius-card: 8px;
+  --pw-radius-pill: 999px;
+  --pw-motion-fast: 160ms;
+  --pw-motion-base: 200ms;
+  --pw-ease: cubic-bezier(.2, 0, 0, 1);
+  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.38);
+
+  /* Compatibility aliases for the existing, deliberately small UI surface. */
+  --bg: var(--pw-canvas);
+  --bg-elevated: var(--pw-surface-raised);
+  --bg-input: var(--pw-surface);
+  --bg-card: transparent;
+  --bg-card-hover: rgba(255,255,255,.025);
+  --bg-hover: rgba(255,255,255,.07);
+  --bg-active: rgba(255,255,255,.065);
+  --bg-code: var(--pw-surface);
+  --bg-modal: var(--pw-surface-overlay);
+  --bg-modal-foot: rgba(255,255,255,.025);
+  --bg-tag: var(--pw-surface-raised);
+  --bg-count: var(--pw-surface-raised);
+  --bg-count-active: #252525;
+  --bg-drawer: var(--pw-canvas);
+  --bg-empty: var(--pw-surface);
+  --border: var(--pw-border);
+  --border-2: var(--pw-border-strong);
+  --border-hover: rgba(255,255,255,.28);
+  --border-focus: var(--pw-accent);
+  --border-strong: var(--pw-border-strong);
+  --border-subtle: rgba(255,255,255,.065);
+  --text: var(--pw-text-primary);
+  --text-strong: var(--pw-text-primary);
+  --body: var(--pw-text-secondary);
+  --muted: var(--pw-text-muted);
+  --dim: var(--pw-text-muted);
+  --placeholder: var(--pw-text-muted);
+  --subtle: var(--pw-text-muted);
+  --topbar-bg: rgba(0,0,0,.90);
+  --backdrop-bg: rgba(0,0,0,.72);
+
+  --accent-blue: var(--pw-accent);
+  --accent-blue-bg: var(--pw-accent-soft);
+  --accent-blue-line: var(--pw-accent-line);
+  --accent-green: var(--pw-accent);
+  --accent-green-bg: var(--pw-accent-soft);
+  --accent-green-line: var(--pw-accent-line);
+  --accent-yellow: var(--pw-accent);
+  --accent-yellow-bg: var(--pw-accent-soft);
+  --accent-yellow-line: var(--pw-accent-line);
+  --accent-purple: var(--pw-accent);
+  --accent-purple-bg: var(--pw-accent-soft);
+  --accent-purple-line: var(--pw-accent-line);
+  --accent-pink: var(--pw-accent);
+  --accent-pink-bg: var(--pw-accent-soft);
+  --accent-pink-line: var(--pw-accent-line);
+  --accent-red: var(--pw-danger);
+  --accent-red-bg: var(--pw-danger-soft);
+  --accent-red-line: var(--pw-danger-line);
+
+  --shadow-modal: var(--pw-shadow-overlay);
+  --shadow-search: var(--pw-shadow-overlay);
+  --shadow-toast: 0 8px 26px rgba(0,0,0,.30);
+  --shadow-drawer: 12px 0 36px rgba(0,0,0,.28);
+  --header-h: 64px;
+  --left-w: 224px;
+  --right-w: 224px;
+  --radius: var(--pw-radius-card);
+  --radius-sm: var(--pw-radius-control);
+
+  font-family: var(--pw-font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #fff; --bg-elevated: #f4f4f5; --bg-input: #fff; --bg-card: #fff;
-  --bg-card-hover: #fafafa; --bg-hover: #e4e4e7; --bg-active: #f4f4f5;
-  --bg-code: #fafafa; --bg-modal: #fff; --bg-modal-foot: #fafafa;
-  --bg-tag: #f4f4f5; --bg-count: #f4f4f5; --bg-count-active: #e4e4e7;
-  --bg-drawer: #fff; --bg-empty: #fafafa;
-  --border: #e4e4e7; --border-2: #d4d4d8; --border-hover: #a1a1aa;
-  --border-focus: #71717a; --border-strong: #d4d4d8; --border-subtle: #f4f4f5;
-  --text: #18181b; --text-strong: #27272a; --body: #52525b;
-  --muted: #71717a; --dim: #a1a1aa; --placeholder: #a1a1aa; --subtle: #71717a;
-  --topbar-bg: rgba(255, 255, 255, .9); --backdrop-bg: rgba(0, 0, 0, .4);
-  --accent-blue: #0369a1; --accent-blue-bg: #e0f2fe; --accent-blue-line: #7dd3fc;
-  --accent-green: #15803d; --accent-green-bg: #dcfce7; --accent-green-line: #86efac;
-  --accent-yellow: #a16207; --accent-yellow-bg: #fef9c3; --accent-yellow-line: #fde047;
-  --accent-purple: #6d28d9; --accent-purple-bg: #ede9fe; --accent-purple-line: #c4b5fd;
-  --accent-pink: #be185d; --accent-pink-bg: #fce7f3; --accent-pink-line: #f9a8d4;
-  --accent-red: #dc2626; --accent-red-bg: #fee2e2; --accent-red-line: #fca5a5;
-  --shadow-modal: 0 22px 80px rgba(0, 0, 0, .15);
-  --shadow-search: 0 18px 55px rgba(0, 0, 0, .15);
-  --shadow-toast: 0 8px 30px rgba(0, 0, 0, .15);
-  --shadow-drawer: 20px 0 55px rgba(0, 0, 0, .1);
+
+  --pw-canvas: #ffffff;
+  --pw-surface: #f7f7f7;
+  --pw-surface-raised: #eeeeee;
+  --pw-surface-overlay: #ffffff;
+  --pw-text-primary: #171717;
+  --pw-text-secondary: #525252;
+  --pw-text-muted: #686868;
+  --pw-border: rgba(0,0,0,.10);
+  --pw-border-strong: rgba(0,0,0,.16);
+  --pw-accent: #245fba;
+  --pw-accent-contrast: #ffffff;
+  --pw-accent-soft: rgba(36,95,186,.09);
+  --pw-accent-line: rgba(36,95,186,.28);
+  --pw-danger: #b91c1c;
+  --pw-danger-soft: rgba(185,28,28,.06);
+  --pw-danger-line: rgba(185,28,28,.18);
+
+  --bg: var(--pw-canvas);
+  --bg-elevated: var(--pw-surface-raised);
+  --bg-input: var(--pw-surface);
+  --bg-card: transparent;
+  --bg-card-hover: rgba(0,0,0,.025);
+  --bg-hover: rgba(0,0,0,.055);
+  --bg-active: rgba(0,0,0,.05);
+  --bg-code: var(--pw-surface);
+  --bg-modal: var(--pw-surface-overlay);
+  --bg-modal-foot: rgba(0,0,0,.025);
+  --bg-tag: var(--pw-surface-raised);
+  --bg-count: var(--pw-surface-raised);
+  --bg-count-active: #e4e4e4;
+  --bg-drawer: var(--pw-canvas);
+  --bg-empty: var(--pw-surface);
+  --border: var(--pw-border);
+  --border-2: var(--pw-border-strong);
+  --border-hover: rgba(0,0,0,.26);
+  --border-focus: var(--pw-accent);
+  --border-strong: var(--pw-border-strong);
+  --border-subtle: rgba(0,0,0,.06);
+  --text: var(--pw-text-primary);
+  --text-strong: var(--pw-text-primary);
+  --body: var(--pw-text-secondary);
+  --muted: var(--pw-text-muted);
+  --dim: var(--pw-text-muted);
+  --placeholder: var(--pw-text-muted);
+  --subtle: var(--pw-text-muted);
+  --topbar-bg: rgba(255,255,255,.92);
+  --backdrop-bg: rgba(0,0,0,.34);
+
+  --accent-blue: var(--pw-accent);
+  --accent-blue-bg: var(--pw-accent-soft);
+  --accent-blue-line: var(--pw-accent-line);
+  --accent-green: var(--pw-accent);
+  --accent-green-bg: var(--pw-accent-soft);
+  --accent-green-line: var(--pw-accent-line);
+  --accent-yellow: var(--pw-accent);
+  --accent-yellow-bg: var(--pw-accent-soft);
+  --accent-yellow-line: var(--pw-accent-line);
+  --accent-purple: var(--pw-accent);
+  --accent-purple-bg: var(--pw-accent-soft);
+  --accent-purple-line: var(--pw-accent-line);
+  --accent-pink: var(--pw-accent);
+  --accent-pink-bg: var(--pw-accent-soft);
+  --accent-pink-line: var(--pw-accent-line);
+  --accent-red: var(--pw-danger);
+  --accent-red-bg: var(--pw-danger-soft);
+  --accent-red-line: var(--pw-danger-line);
+
+  --shadow-modal: var(--pw-shadow-overlay);
+  --shadow-search: var(--pw-shadow-overlay);
+  --shadow-toast: 0 8px 26px rgba(0,0,0,.12);
+  --shadow-drawer: 12px 0 36px rgba(0,0,0,.10);
+}
+:root[data-accent="violet"] {
+  --pw-accent: #d3c4ff;
+  --pw-accent-contrast: #19102f;
+  --pw-accent-soft: rgba(211,196,255,.14);
+  --pw-accent-line: rgba(211,196,255,.32);
+}
+:root[data-theme="light"][data-accent="violet"] {
+  --pw-accent: #6d28d9;
+  --pw-accent-contrast: #ffffff;
+  --pw-accent-soft: rgba(109,40,217,.09);
+  --pw-accent-line: rgba(109,40,217,.28);
+}
+:root[data-accent="mint"] {
+  --pw-accent: #9be4c2;
+  --pw-accent-contrast: #0b2117;
+  --pw-accent-soft: rgba(155,228,194,.13);
+  --pw-accent-line: rgba(155,228,194,.30);
+}
+:root[data-theme="light"][data-accent="mint"] {
+  --pw-accent: #08734e;
+  --pw-accent-contrast: #ffffff;
+  --pw-accent-soft: rgba(8,115,78,.08);
+  --pw-accent-line: rgba(8,115,78,.26);
+}
+:root[data-accent="amber"] {
+  --pw-accent: #ffd28a;
+  --pw-accent-contrast: #241700;
+  --pw-accent-soft: rgba(255,210,138,.14);
+  --pw-accent-line: rgba(255,210,138,.30);
+}
+:root[data-theme="light"][data-accent="amber"] {
+  --pw-accent: #8a4b00;
+  --pw-accent-contrast: #ffffff;
+  --pw-accent-soft: rgba(138,75,0,.08);
+  --pw-accent-line: rgba(138,75,0,.26);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--bg); }
@@ -348,71 +524,7 @@ main { min-width: 0; padding: 26px 28px 56px; }
 }
 
 
-/* ---------- PWAP 2.0 visual system ---------- */
-:root {
-  --bg: #080808;
-  --bg-elevated: #111;
-  --bg-input: #0c0c0c;
-  --bg-card: transparent;
-  --bg-card-hover: rgba(255,255,255,.025);
-  --bg-hover: rgba(255,255,255,.07);
-  --bg-active: rgba(255,255,255,.065);
-  --bg-code: #0b0b0b;
-  --bg-modal: rgba(17,17,17,.94);
-  --bg-modal-foot: rgba(255,255,255,.025);
-  --border: rgba(255,255,255,.085);
-  --border-2: rgba(255,255,255,.13);
-  --border-hover: rgba(255,255,255,.24);
-  --border-focus: rgba(255,255,255,.48);
-  --border-strong: rgba(255,255,255,.17);
-  --border-subtle: rgba(255,255,255,.065);
-  --text: #f5f5f5;
-  --text-strong: #e5e5e5;
-  --body: #a3a3a3;
-  --muted: #737373;
-  --dim: #555;
-  --topbar-bg: rgba(8,8,8,.78);
-  --backdrop-bg: rgba(0,0,0,.68);
-  --accent-blue: #c4c4c4; --accent-blue-bg: rgba(255,255,255,.07); --accent-blue-line: rgba(255,255,255,.14);
-  --accent-green: #c4c4c4; --accent-green-bg: rgba(255,255,255,.07); --accent-green-line: rgba(255,255,255,.14);
-  --accent-yellow: #dedede; --accent-yellow-bg: rgba(255,255,255,.08); --accent-yellow-line: rgba(255,255,255,.16);
-  --accent-purple: #c4c4c4; --accent-purple-bg: rgba(255,255,255,.07); --accent-purple-line: rgba(255,255,255,.14);
-  --accent-pink: #c4c4c4; --accent-pink-bg: rgba(255,255,255,.07); --accent-pink-line: rgba(255,255,255,.14);
-  --accent-red: #e0a0a0; --accent-red-bg: rgba(180,80,80,.11); --accent-red-line: rgba(220,120,120,.2);
-  --header-h: 64px; --left-w: 224px; --right-w: 224px;
-  --radius: 16px; --radius-sm: 12px;
-}
-[data-theme="light"] {
-  --bg: #f7f7f7;
-  --bg-elevated: #fff;
-  --bg-input: rgba(255,255,255,.88);
-  --bg-card: transparent;
-  --bg-card-hover: rgba(0,0,0,.025);
-  --bg-hover: rgba(0,0,0,.055);
-  --bg-active: rgba(0,0,0,.05);
-  --bg-code: #f1f1f1;
-  --bg-modal: rgba(255,255,255,.96);
-  --bg-modal-foot: rgba(0,0,0,.025);
-  --border: rgba(0,0,0,.08);
-  --border-2: rgba(0,0,0,.13);
-  --border-hover: rgba(0,0,0,.24);
-  --border-focus: rgba(0,0,0,.42);
-  --border-strong: rgba(0,0,0,.16);
-  --border-subtle: rgba(0,0,0,.06);
-  --text: #111;
-  --text-strong: #262626;
-  --body: #525252;
-  --muted: #737373;
-  --dim: #a3a3a3;
-  --topbar-bg: rgba(250,250,250,.82);
-  --backdrop-bg: rgba(0,0,0,.28);
-  --accent-blue: #525252; --accent-blue-bg: rgba(0,0,0,.045); --accent-blue-line: rgba(0,0,0,.1);
-  --accent-green: #525252; --accent-green-bg: rgba(0,0,0,.045); --accent-green-line: rgba(0,0,0,.1);
-  --accent-yellow: #404040; --accent-yellow-bg: rgba(0,0,0,.05); --accent-yellow-line: rgba(0,0,0,.11);
-  --accent-purple: #525252; --accent-purple-bg: rgba(0,0,0,.045); --accent-purple-line: rgba(0,0,0,.1);
-  --accent-pink: #525252; --accent-pink-bg: rgba(0,0,0,.045); --accent-pink-line: rgba(0,0,0,.1);
-  --accent-red: #b91c1c; --accent-red-bg: rgba(185,28,28,.06); --accent-red-line: rgba(185,28,28,.16);
-}
+
 html { background: var(--bg); }
 body { background: var(--bg); }
 .topbar {
@@ -827,6 +939,202 @@ main.item-page-open > #emptyState { display: none !important; }
   .item-page-footer { position:sticky; bottom:0; z-index:4; margin-inline:-18px; padding:14px 18px max(14px,env(safe-area-inset-bottom)); background:var(--topbar-bg); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
 }
 
+
+/* Remastered controls: clear hierarchy, short motion and reliable touch targets. */
+html {
+  scroll-padding-top: calc(var(--header-h) + var(--pw-space-4));
+}
+body {
+  font-family: var(--pw-font-ui);
+  font-size: var(--pw-type-body);
+}
+.mono, code, pre, kbd,
+.card-desc.preview,
+.field textarea,
+.detail-content.pre {
+  font-family: var(--pw-font-mono);
+}
+:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--pw-accent) !important;
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--pw-accent-soft);
+  color: var(--pw-text-primary);
+}
+.btn,
+.chip,
+.nav-item,
+.palette-item,
+.recent-item,
+.tag-button,
+.mini-btn {
+  min-height: var(--pw-control-size);
+  border-radius: var(--pw-radius-control);
+  transition-duration: var(--pw-motion-fast);
+  transition-timing-function: var(--pw-ease);
+}
+.btn {
+  min-height: var(--pw-control-size);
+  padding-inline: var(--pw-space-4);
+}
+.btn-primary,
+.btn-primary:hover {
+  border-color: var(--pw-accent);
+  background: var(--pw-accent);
+  color: var(--pw-accent-contrast);
+}
+.btn-primary:hover { filter: brightness(1.06); opacity: 1; }
+.btn-danger,
+.btn-danger:hover {
+  border-color: var(--pw-danger-line);
+  background: var(--pw-danger-soft);
+  color: var(--pw-danger);
+}
+.icon-btn,
+.mini-btn {
+  width: var(--pw-control-size);
+  min-width: var(--pw-control-size);
+  height: var(--pw-control-size);
+  padding: 0;
+  justify-content: center;
+}
+.top-actions #newBtn {
+  width: auto;
+  min-width: var(--pw-control-size);
+  min-height: var(--pw-control-size);
+}
+.lang-toggle { min-width: var(--pw-control-size); }
+.nav-item {
+  min-height: var(--pw-control-size);
+  border-inline-start: 2px solid transparent;
+}
+.nav-item.active {
+  border-inline-start-color: var(--pw-accent);
+  background: var(--pw-accent-soft);
+  color: var(--pw-text-primary);
+  box-shadow: none;
+}
+.nav-item.active .nav-icon,
+.nav-item.active .nav-count {
+  color: var(--pw-accent);
+}
+.search-input,
+.filter-input,
+.select {
+  min-height: var(--pw-control-size);
+  height: var(--pw-control-size);
+  border-radius: var(--pw-radius-control);
+}
+.search-input:focus,
+.filter-input:focus,
+.select:focus,
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--pw-accent);
+  outline: none;
+}
+.brand { min-height: var(--pw-control-size); }
+.brand-mark {
+  border-radius: var(--pw-radius-control);
+  background: var(--pw-surface-raised);
+}
+.item-card { border-radius: var(--pw-radius-card); }
+.items-grid:not(.list-view) .item-card { border-radius: var(--pw-radius-card); }
+.card-icon { border-radius: var(--pw-radius-control); }
+.stat-block,
+.search-results,
+.modal,
+.field input,
+.field textarea,
+.field select,
+.tag,
+.empty {
+  border-radius: var(--pw-radius-card);
+}
+.search-results { box-shadow: var(--pw-shadow-overlay); }
+.modal {
+  border-color: var(--pw-border-strong);
+  box-shadow: var(--pw-shadow-overlay);
+}
+.item-page-body { max-width: var(--pw-line-long); }
+.page-head h1,
+.item-page-heading h1 {
+  font-size: var(--pw-type-display);
+}
+.page-sub { max-width: var(--pw-line-long); }
+.palette-item,
+.recent-item { min-height: var(--pw-control-size); }
+.tag-button {
+  min-height: var(--pw-control-size);
+  padding-inline: var(--pw-space-3);
+}
+.mini-btn { border-radius: var(--pw-radius-control); }
+.offline-banner {
+  background: var(--pw-surface-raised);
+  color: var(--pw-text-secondary);
+}
+.install-dismiss[hidden],
+#installBtn[hidden] { display: none !important; }
+.install-dismiss {
+  width: var(--pw-control-size);
+  min-width: var(--pw-control-size);
+  height: var(--pw-control-size);
+}
+button:disabled,
+[role="button"][aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .48;
+}
+.noscript-notice {
+  position: relative;
+  z-index: 200;
+  padding: var(--pw-space-3) var(--pw-space-4);
+  border-bottom: 1px solid var(--pw-border-strong);
+  background: var(--pw-surface-raised);
+  color: var(--pw-text-primary);
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .btn,
+  .chip,
+  .icon-btn,
+  .mini-btn,
+  .tag-button,
+  .lang-toggle {
+    min-height: var(--pw-control-size);
+  }
+  .icon-btn,
+  .mini-btn,
+  .install-dismiss {
+    width: var(--pw-control-size);
+    min-width: var(--pw-control-size);
+    height: var(--pw-control-size);
+  }
+  .top-actions #newBtn {
+    width: var(--pw-control-size);
+    min-width: var(--pw-control-size);
+    padding: 0;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 </style>
 <script id="pwa-update-bootstrap">
 (function () {
@@ -861,6 +1169,7 @@ main.item-page-open > #emptyState { display: none !important; }
 </script>
 </head>
 <body>
+<noscript><div class="noscript-notice" role="status">Workspace needs JavaScript to manage your private, locally stored items. Enable JavaScript and reload this page. / Workspace vyžaduje JavaScript pro správu soukromých lokálně uložených položek. Povolte JavaScript a obnovte stránku.</div></noscript>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -879,8 +1188,11 @@ main.item-page-open > #emptyState { display: none !important; }
       <div class="search-results" id="searchResults" role="listbox" aria-label="Search results"></div>
     </div>
     <div class="top-actions">
-      <button class="btn icon-btn" id="installBtn" type="button" style="display:none" aria-label="Install Workspace" title="Install app">
+      <button class="btn icon-btn" id="installBtn" type="button" hidden aria-label="Install Workspace" title="Install app">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>
+      </button>
+      <button class="btn btn-ghost icon-btn install-dismiss" id="installDismissBtn" type="button" hidden aria-label="Dismiss install offer" title="Dismiss install offer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
       </button>
       <button class="btn lang-toggle" id="langToggle" aria-label="Switch language" title="Switch language">EN</button>
       <button class="btn icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
@@ -1628,6 +1940,8 @@ main.item-page-open > #emptyState { display: none !important; }
     }
   };
 
+  let refreshInstallOffer = () => {};
+
   const saveToStorage = () => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1639,6 +1953,7 @@ main.item-page-open > #emptyState { display: none !important; }
         catFilters: state.catFilters
       }));
       state.storageWarningShown = false;
+      refreshInstallOffer();
       return true;
     } catch (error) {
       console.warn('Could not save workspace storage', error);
@@ -1662,7 +1977,7 @@ main.item-page-open > #emptyState { display: none !important; }
       btn.title = label;
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', state.theme === 'light' ? '#ffffff' : '#0a0a0a');
+    if (meta) meta.setAttribute('content', state.theme === 'light' ? '#ffffff' : '#000000');
   };
 
   const applyLang = () => {
@@ -1675,6 +1990,8 @@ main.item-page-open > #emptyState { display: none !important; }
     $('menuToggle').setAttribute('aria-label', t('app.a11y.openNav'));
     const installButton = $('installBtn');
     if (installButton) { installButton.setAttribute('aria-label', state.lang === 'cs' ? 'Nainstalovat Workspace' : 'Install Workspace'); installButton.title = state.lang === 'cs' ? 'Nainstalovat aplikaci' : 'Install app'; }
+    const installDismissButton = $('installDismissBtn');
+    if (installDismissButton) { installDismissButton.setAttribute('aria-label', state.lang === 'cs' ? 'Skrýt nabídku instalace' : 'Dismiss install offer'); installDismissButton.title = installDismissButton.getAttribute('aria-label'); }
     $('viewToggle').setAttribute('aria-label', t('toolbar.view'));
     $('viewToggle').title = t('toolbar.view');
     $('closeShortcuts').setAttribute('aria-label', t('a11y.close'));
@@ -2093,6 +2410,10 @@ main.item-page-open > #emptyState { display: none !important; }
     state.focusStack.push(document.activeElement);
     el.classList.add('show');
     document.body.classList.add('no-scroll');
+    window.requestAnimationFrame(() => {
+      const firstFocusable = el.querySelector('.modal button:not([disabled]), .modal input:not([disabled]), .modal select:not([disabled]), .modal textarea:not([disabled])');
+      if (firstFocusable) firstFocusable.focus();
+    });
   };
 
   const closeModal = (id) => {
@@ -2985,7 +3306,22 @@ main.item-page-open > #emptyState { display: none !important; }
      ============================================================ */
   let deferredInstallPrompt = null;
   const installButton = $('installBtn');
+  const installDismissButton = $('installDismissBtn');
+  const INSTALL_DISMISS_KEY = 'workspace.install-dismissed.v1';
   const offlineBanner = $('offlineBanner');
+  const updateInstallOffer = () => {
+    let dismissed = false;
+    try { dismissed = localStorage.getItem(INSTALL_DISMISS_KEY) === '1'; } catch (error) {}
+    const savedCount = CATEGORY_ORDER.reduce((count, cat) => count + (state.items[cat] || []).length, 0);
+    const eligible = Boolean(deferredInstallPrompt) && savedCount >= 2 && !dismissed;
+    if (installButton) installButton.hidden = !eligible;
+    if (installDismissButton) installDismissButton.hidden = !eligible;
+    if (installDismissButton) {
+      installDismissButton.setAttribute('aria-label', state.lang === 'cs' ? 'Skrýt nabídku instalace' : 'Dismiss install offer');
+      installDismissButton.title = installDismissButton.getAttribute('aria-label');
+    }
+  };
+  refreshInstallOffer = updateInstallOffer;
   const updateOnlineStatus = () => {
     if (!offlineBanner) return;
     offlineBanner.classList.toggle('show', !navigator.onLine);
@@ -2998,26 +3334,35 @@ main.item-page-open > #emptyState { display: none !important; }
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
-    if (installButton) installButton.style.display = 'inline-flex';
+    updateInstallOffer();
   });
+
+  if (installDismissButton) {
+    installDismissButton.addEventListener('click', () => {
+      try { localStorage.setItem(INSTALL_DISMISS_KEY, '1'); } catch (error) {}
+      updateInstallOffer();
+    });
+  }
 
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
-    if (installButton) installButton.style.display = 'none';
+    updateInstallOffer();
     toast(state.lang === 'cs' ? 'Workspace byl nainstalován.' : 'Workspace installed.');
   });
 
   if (installButton) {
     installButton.addEventListener('click', async () => {
       if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      try {
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice && choice.outcome === 'accepted') installButton.style.display = 'none';
-      } catch (error) { console.warn('Install prompt failed', error); }
+      const promptEvent = deferredInstallPrompt;
       deferredInstallPrompt = null;
+      updateInstallOffer();
+      promptEvent.prompt();
+      try {
+        await promptEvent.userChoice;
+      } catch (error) { console.warn('Install prompt failed', error); }
     });
   }
+  updateInstallOffer();
 
   window.addEventListener('online', updateOnlineStatus);
   window.addEventListener('offline', updateOnlineStatus);
