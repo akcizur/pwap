@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-style="neo-brutalist">
+<html lang="en" data-theme="light" data-style="vercel">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -27,7 +27,10 @@
   try {
     var s = JSON.parse(localStorage.getItem('workspace.v1') || 'null');
     var theme = (s && s.theme) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    var style = (s && s.style) || 'neo-brutalist';
+    var requestedStyle = s && s.style;
+    var legacyStyles = {'neo-brutalist':'layered','clean-slate':'vercel','caffeine':'apple','ocean-breeze':'github','retro-arcade':'apple','midnight-bloom':'neuromorph','candyland':'apple','northern-lights':'github','vintage-paper':'apple','sunset-horizon':'apple','starry-night':'neuromorph','orange-diffusion':'apple','monochrome-pro':'amoled','mono':'vercel'};
+    var supportedStyles = ['vercel','neuromorph','amoled','layered','github','apple'];
+    var style = legacyStyles[requestedStyle] || (supportedStyles.indexOf(requestedStyle) !== -1 ? requestedStyle : 'vercel');
     var lang = (s && s.lang) || ((navigator.language || 'en').toLowerCase().indexOf('cs') === 0 ? 'cs' : 'en');
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.setAttribute('data-style', style);
@@ -1137,719 +1140,353 @@ button:disabled,
   }
 }
 
-:root[data-style="neo-brutalist"] {
-  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 24px; --pw-radius-control: 999px;
+:root[data-style="vercel"] {
+  color-scheme: light;
+  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pw-radius-card: 8px;
+  --pw-radius-control: 7px;
   --pw-canvas: #ffffff;
-  --pw-surface: #f0f0f2;
-  --pw-surface-raised: #f5f5f6;
-  --pw-surface-overlay: #f5f5f6;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #087f6b;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 8px 8px 0 #171717, 13px 13px 0 #c6c6c6;
-  --pw-shadow-control: 5px 6px 0 #171717, 9px 10px 0 #c6c6c6;
-  --pw-shadow-overlay: 10px 10px 0 #171717, 16px 16px 0 #c6c6c6;
-  --pw-border-width: 1.5px;
-}
-:root[data-theme="dark"][data-style="neo-brutalist"] {
-  --pw-canvas: #101010;
-  --pw-surface: #181818;
-  --pw-surface-raised: #242424;
-  --pw-surface-overlay: #242424;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #43d3b1;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
-  --pw-danger-soft: rgba(220,120,120,.12);
-  --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 8px 8px 0 #050505, 13px 13px 0 #686868;
-  --pw-shadow-control: 5px 6px 0 #050505, 9px 10px 0 #686868;
-  --pw-shadow-overlay: 10px 10px 0 #050505, 16px 16px 0 #686868;
-  --pw-border-width: 1.5px;
-}
-
-:root[data-style="clean-slate"] {
-  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 8px; --pw-radius-control: 8px;
-  --pw-canvas: #f8fafc;
-  --pw-surface: #f1f5f9;
-  --pw-surface-raised: #ffffff;
+  --pw-surface: #fafafa;
+  --pw-surface-raised: #f4f4f5;
   --pw-surface-overlay: #ffffff;
   --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #4f46e5;
+  --pw-text-secondary: #525252;
+  --pw-text-muted: #656565;
+  --pw-accent: #111111;
   --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
+  --pw-accent-soft: rgba(17,17,17,0.09);
+  --pw-accent-line: rgba(17,17,17,0.3);
   --pw-danger: #b42323;
   --pw-danger-soft: rgba(180,35,35,.07);
   --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
+  --pw-border: rgba(0,0,0,.09);
+  --pw-border-strong: rgba(0,0,0,.16);
+  --topbar-bg: rgba(255,255,255,.92);
   --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.09);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.07);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.18);
+  --pw-shadow-card: 0 1px 2px rgba(0,0,0,.025);
+  --pw-shadow-control: 0 1px 2px rgba(0,0,0,.035);
+  --pw-shadow-overlay: 0 16px 40px rgba(0,0,0,.12);
   --pw-border-width: 1px;
 }
-:root[data-theme="dark"][data-style="clean-slate"] {
-  --pw-canvas: #0f172a;
-  --pw-surface: #1e293b;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #a5b4fc;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
+:root[data-theme="dark"][data-style="vercel"] {
+  color-scheme: dark;
+  --pw-canvas: #000000;
+  --pw-surface: #0a0a0a;
+  --pw-surface-raised: #141414;
+  --pw-surface-overlay: #0d0d0d;
+  --pw-text-primary: #ededed;
+  --pw-text-secondary: #c2c2c2;
+  --pw-text-muted: #a3a3a3;
+  --pw-accent: #ededed;
+  --pw-accent-contrast: #000000;
+  --pw-accent-soft: rgba(237,237,237,0.14);
+  --pw-accent-line: rgba(237,237,237,0.3);
   --pw-danger: #e0a0a0;
   --pw-danger-soft: rgba(220,120,120,.12);
   --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.28);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.22);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.48);
-  --pw-border-width: 1px;
-}
-
-:root[data-style="caffeine"] {
-  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 10px; --pw-radius-control: 9px;
-  --pw-canvas: #faf7f3;
-  --pw-surface: #f1eae2;
-  --pw-surface-raised: #ffffff;
-  --pw-surface-overlay: #ffffff;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #79543d;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 3px 9px rgba(77,54,30,.08);
-  --pw-shadow-control: 0 2px 4px rgba(77,54,30,.08);
-  --pw-shadow-overlay: 0 16px 44px rgba(65,46,29,.18);
-  --pw-border-width: 1px;
-}
-:root[data-theme="dark"][data-style="caffeine"] {
-  --pw-canvas: #1d1714;
-  --pw-surface: #352920;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #d8aa82;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
-  --pw-danger-soft: rgba(220,120,120,.12);
-  --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 3px 9px rgba(0,0,0,.32);
-  --pw-shadow-control: 0 2px 4px rgba(0,0,0,.24);
-  --pw-shadow-overlay: 0 16px 44px rgba(0,0,0,.48);
-  --pw-border-width: 1px;
-}
-
-:root[data-style="ocean-breeze"] {
-  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 12px; --pw-radius-control: 10px;
-  --pw-canvas: #f2faff;
-  --pw-surface: #e8f4f8;
-  --pw-surface-raised: #ffffff;
-  --pw-surface-overlay: #ffffff;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #087f8c;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.09);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.07);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.18);
-  --pw-border-width: 1px;
-}
-:root[data-theme="dark"][data-style="ocean-breeze"] {
-  --pw-canvas: #081e2b;
-  --pw-surface: #143949;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #55d6c7;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
-  --pw-danger-soft: rgba(220,120,120,.12);
-  --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.28);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.22);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.48);
-  --pw-border-width: 1px;
-}
-
-:root[data-style="retro-arcade"] {
-  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 5px; --pw-radius-control: 5px;
-  --pw-canvas: #fff7e8;
-  --pw-surface: #ffedcf;
-  --pw-surface-raised: #fff9ee;
-  --pw-surface-overlay: #fff9ee;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #b91c5c;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 4px 0 rgba(50,20,45,.13);
-  --pw-shadow-control: 0 3px 0 rgba(50,20,45,.12);
-  --pw-shadow-overlay: 0 14px 0 rgba(50,20,45,.12);
-  --pw-border-width: 1px;
-}
-:root[data-theme="dark"][data-style="retro-arcade"] {
-  --pw-canvas: #171126;
-  --pw-surface: #2a2141;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #ff729e;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
-  --pw-danger-soft: rgba(220,120,120,.12);
-  --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 4px 0 rgba(0,0,0,.32);
-  --pw-shadow-control: 0 3px 0 rgba(0,0,0,.26);
-  --pw-shadow-overlay: 0 14px 0 rgba(0,0,0,.26);
-  --pw-border-width: 1px;
-}
-
-:root[data-style="midnight-bloom"] {
-  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 13px; --pw-radius-control: 10px;
-  --pw-canvas: #f7f5ff;
-  --pw-surface: #eeebfa;
-  --pw-surface-raised: #ffffff;
-  --pw-surface-overlay: #ffffff;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #6956bf;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.09);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.07);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.18);
-  --pw-border-width: 1px;
-}
-:root[data-theme="dark"][data-style="midnight-bloom"] {
-  --pw-canvas: #171423;
-  --pw-surface: #2b2640;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #ad9bff;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
-  --pw-danger-soft: rgba(220,120,120,.12);
-  --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.28);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.22);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.48);
-  --pw-border-width: 1px;
-}
-
-:root[data-style="candyland"] {
-  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 15px; --pw-radius-control: 999px;
-  --pw-canvas: #fff7fb;
-  --pw-surface: #fff0f7;
-  --pw-surface-raised: #ffffff;
-  --pw-surface-overlay: #ffffff;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #b42370;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.09);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.07);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.18);
-  --pw-border-width: 1px;
-}
-:root[data-theme="dark"][data-style="candyland"] {
-  --pw-canvas: #21131d;
-  --pw-surface: #3e2436;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #ff9acb;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
-  --pw-danger-soft: rgba(220,120,120,.12);
-  --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.28);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.22);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.48);
-  --pw-border-width: 1px;
-}
-
-:root[data-style="northern-lights"] {
-  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 12px; --pw-radius-control: 9px;
-  --pw-canvas: #f3fbf6;
-  --pw-surface: #eaf5ee;
-  --pw-surface-raised: #ffffff;
-  --pw-surface-overlay: #ffffff;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #176b46;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.09);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.07);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.18);
-  --pw-border-width: 1px;
-}
-:root[data-theme="dark"][data-style="northern-lights"] {
-  --pw-canvas: #0d1d18;
-  --pw-surface: #1d382b;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #5bd69a;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
-  --pw-danger-soft: rgba(220,120,120,.12);
-  --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.28);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.22);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.48);
-  --pw-border-width: 1px;
-}
-
-:root[data-style="vintage-paper"] {
-  --pw-font-ui: Georgia, "Times New Roman", serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 4px; --pw-radius-control: 4px;
-  --pw-canvas: #f7f0e2;
-  --pw-surface: #ede3d1;
-  --pw-surface-raised: #ffffff;
-  --pw-surface-overlay: #ffffff;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #79502e;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 3px 9px rgba(77,54,30,.08);
-  --pw-shadow-control: 0 2px 4px rgba(77,54,30,.08);
-  --pw-shadow-overlay: 0 16px 44px rgba(65,46,29,.18);
-  --pw-border-width: 1px;
-}
-:root[data-theme="dark"][data-style="vintage-paper"] {
-  --pw-canvas: #221b16;
-  --pw-surface: #3a2d23;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #d8aa78;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
-  --pw-danger-soft: rgba(220,120,120,.12);
-  --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 3px 9px rgba(0,0,0,.32);
-  --pw-shadow-control: 0 2px 4px rgba(0,0,0,.24);
-  --pw-shadow-overlay: 0 16px 44px rgba(0,0,0,.48);
-  --pw-border-width: 1px;
-}
-
-:root[data-style="sunset-horizon"] {
-  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 16px; --pw-radius-control: 999px;
-  --pw-canvas: #fff3ed;
-  --pw-surface: #ffe8df;
-  --pw-surface-raised: #ffffff;
-  --pw-surface-overlay: #ffffff;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #c34f31;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.09);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.07);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.18);
-  --pw-border-width: 1px;
-}
-:root[data-theme="dark"][data-style="sunset-horizon"] {
-  --pw-canvas: #241613;
-  --pw-surface: #472a23;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #ff9475;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
-  --pw-danger-soft: rgba(220,120,120,.12);
-  --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.28);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.22);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.48);
-  --pw-border-width: 1px;
-}
-
-:root[data-style="starry-night"] {
-  --pw-font-ui: Georgia, "Times New Roman", serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 10px; --pw-radius-control: 8px;
-  --pw-canvas: #f1f5ff;
-  --pw-surface: #e8eefb;
-  --pw-surface-raised: #ffffff;
-  --pw-surface-overlay: #ffffff;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #315fa8;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.09);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.07);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.18);
-  --pw-border-width: 1px;
-}
-:root[data-theme="dark"][data-style="starry-night"] {
-  --pw-canvas: #10172a;
-  --pw-surface: #243251;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #96b7ff;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
-  --pw-danger-soft: rgba(220,120,120,.12);
-  --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.28);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.22);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.48);
-  --pw-border-width: 1px;
-}
-
-:root[data-style="orange-diffusion"] {
-  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 8px; --pw-radius-control: 8px;
-  --pw-canvas: #fff6ed;
-  --pw-surface: #f7ece0;
-  --pw-surface-raised: #ffffff;
-  --pw-surface-overlay: #ffffff;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #b04f2d;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 3px 9px rgba(77,54,30,.08);
-  --pw-shadow-control: 0 2px 4px rgba(77,54,30,.08);
-  --pw-shadow-overlay: 0 16px 44px rgba(65,46,29,.18);
-  --pw-border-width: 1px;
-}
-:root[data-theme="dark"][data-style="orange-diffusion"] {
-  --pw-canvas: #201813;
-  --pw-surface: #3d2c22;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #f19a70;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
-  --pw-danger-soft: rgba(220,120,120,.12);
-  --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 3px 9px rgba(0,0,0,.32);
-  --pw-shadow-control: 0 2px 4px rgba(0,0,0,.24);
-  --pw-shadow-overlay: 0 16px 44px rgba(0,0,0,.48);
-  --pw-border-width: 1px;
-}
-
-:root[data-style="monochrome-pro"] {
-  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 6px; --pw-radius-control: 6px;
-  --pw-canvas: #ffffff;
-  --pw-surface: #f4f4f4;
-  --pw-surface-raised: #ffffff;
-  --pw-surface-overlay: #ffffff;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #050505;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.09);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.07);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.18);
-  --pw-border-width: 1px;
-}
-:root[data-theme="dark"][data-style="monochrome-pro"] {
-  --pw-canvas: #050505;
-  --pw-surface: #1b1b1b;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #f5f5f5;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
-  --pw-danger-soft: rgba(220,120,120,.12);
-  --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
-  --backdrop-bg: rgba(0,0,0,.4);
-  --pw-shadow-card: 0 7px 20px rgba(0,0,0,.28);
-  --pw-shadow-control: 0 2px 6px rgba(0,0,0,.22);
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.48);
-  --pw-border-width: 1px;
-}
-
-:root[data-style="mono"] {
-  --pw-font-ui: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --pw-radius-card: 2px; --pw-radius-control: 2px;
-  --pw-canvas: #ffffff;
-  --pw-surface: #f1f1f1;
-  --pw-surface-raised: #ffffff;
-  --pw-surface-overlay: #ffffff;
-  --pw-text-primary: #171717;
-  --pw-text-secondary: #444444;
-  --pw-text-muted: #606060;
-  --pw-accent: #555555;
-  --pw-accent-contrast: #ffffff;
-  --pw-accent-soft: rgba(0,0,0,.055);
-  --pw-accent-line: rgba(0,0,0,.14);
-  --pw-danger: #b42323;
-  --pw-danger-soft: rgba(180,35,35,.07);
-  --pw-danger-line: rgba(180,35,35,.22);
-  --pw-border: rgba(0,0,0,.14);
-  --pw-border-strong: rgba(0,0,0,.24);
-  --topbar-bg: rgba(255,255,255,.9);
+  --pw-border: rgba(255,255,255,.10);
+  --pw-border-strong: rgba(255,255,255,.18);
+  --topbar-bg: rgba(0,0,0,.92);
   --backdrop-bg: rgba(0,0,0,.4);
   --pw-shadow-card: none;
   --pw-shadow-control: none;
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.18);
+  --pw-shadow-overlay: 0 16px 44px rgba(0,0,0,.55);
   --pw-border-width: 1px;
 }
-:root[data-theme="dark"][data-style="mono"] {
-  --pw-canvas: #0d0d0d;
-  --pw-surface: #242424;
-  --pw-surface-raised: #302b34;
-  --pw-surface-overlay: #302b34;
-  --pw-text-primary: #f5f5f5;
-  --pw-text-secondary: #d0d0d0;
-  --pw-text-muted: #b8b8b8;
-  --pw-accent: #d0d0d0;
-  --pw-accent-contrast: #080808;
-  --pw-accent-soft: rgba(255,255,255,.08);
-  --pw-accent-line: rgba(255,255,255,.15);
-  --pw-danger: #e0a0a0;
+
+:root[data-style="neuromorph"] {
+  color-scheme: light;
+  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pw-radius-card: 18px;
+  --pw-radius-control: 14px;
+  --pw-canvas: #e7eaf0;
+  --pw-surface: #e7eaf0;
+  --pw-surface-raised: #eef1f6;
+  --pw-surface-overlay: #edf0f5;
+  --pw-text-primary: #202733;
+  --pw-text-secondary: #404a58;
+  --pw-text-muted: #586474;
+  --pw-accent: #315bb5;
+  --pw-accent-contrast: #ffffff;
+  --pw-accent-soft: rgba(49,91,181,0.09);
+  --pw-accent-line: rgba(49,91,181,0.3);
+  --pw-danger: #b42323;
+  --pw-danger-soft: rgba(180,35,35,.07);
+  --pw-danger-line: rgba(180,35,35,.22);
+  --pw-border: rgba(85,101,124,.12);
+  --pw-border-strong: rgba(85,101,124,.20);
+  --topbar-bg: rgba(231,234,240,.88);
+  --backdrop-bg: rgba(0,0,0,.4);
+  --pw-shadow-card: 9px 9px 18px #c5c9d0, -9px -9px 18px #ffffff;
+  --pw-shadow-control: 5px 5px 10px #c5c9d0, -5px -5px 10px #ffffff;
+  --pw-shadow-overlay: 12px 12px 24px #c5c9d0, -12px -12px 24px #ffffff;
+  --pw-border-width: 1px;
+}
+:root[data-theme="dark"][data-style="neuromorph"] {
+  color-scheme: dark;
+  --pw-canvas: #252c37;
+  --pw-surface: #252c37;
+  --pw-surface-raised: #2d3643;
+  --pw-surface-overlay: #303947;
+  --pw-text-primary: #f2f5f9;
+  --pw-text-secondary: #cbd3df;
+  --pw-text-muted: #b0bac9;
+  --pw-accent: #9db8ff;
+  --pw-accent-contrast: #202630;
+  --pw-accent-soft: rgba(157,184,255,0.14);
+  --pw-accent-line: rgba(157,184,255,0.3);
+  --pw-danger: #ffaaa5;
   --pw-danger-soft: rgba(220,120,120,.12);
   --pw-danger-line: rgba(220,120,120,.25);
-  --pw-border: rgba(255,255,255,.15);
-  --pw-border-strong: rgba(255,255,255,.25);
-  --topbar-bg: rgba(10,10,12,.92);
+  --pw-border: rgba(233,240,250,.10);
+  --pw-border-strong: rgba(233,240,250,.18);
+  --topbar-bg: rgba(37,44,55,.88);
+  --backdrop-bg: rgba(0,0,0,.4);
+  --pw-shadow-card: 9px 9px 18px #1c222b, -9px -9px 18px #303947;
+  --pw-shadow-control: 5px 5px 10px #1c222b, -5px -5px 10px #303947;
+  --pw-shadow-overlay: 12px 12px 24px #1c222b, -12px -12px 24px #303947;
+  --pw-border-width: 1px;
+}
+
+:root[data-style="amoled"] {
+  color-scheme: light;
+  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pw-radius-card: 10px;
+  --pw-radius-control: 8px;
+  --pw-canvas: #ffffff;
+  --pw-surface: #f7f7f8;
+  --pw-surface-raised: #f1f1f3;
+  --pw-surface-overlay: #ffffff;
+  --pw-text-primary: #18181b;
+  --pw-text-secondary: #44444b;
+  --pw-text-muted: #62626b;
+  --pw-accent: #5b38ba;
+  --pw-accent-contrast: #ffffff;
+  --pw-accent-soft: rgba(91,56,186,0.09);
+  --pw-accent-line: rgba(91,56,186,0.3);
+  --pw-danger: #b42323;
+  --pw-danger-soft: rgba(180,35,35,.07);
+  --pw-danger-line: rgba(180,35,35,.22);
+  --pw-border: rgba(0,0,0,.10);
+  --pw-border-strong: rgba(0,0,0,.18);
+  --topbar-bg: rgba(255,255,255,.94);
+  --backdrop-bg: rgba(0,0,0,.4);
+  --pw-shadow-card: 0 1px 3px rgba(0,0,0,.035);
+  --pw-shadow-control: none;
+  --pw-shadow-overlay: 0 16px 44px rgba(0,0,0,.16);
+  --pw-border-width: 1px;
+}
+:root[data-theme="dark"][data-style="amoled"] {
+  color-scheme: dark;
+  --pw-canvas: #000000;
+  --pw-surface: #050505;
+  --pw-surface-raised: #0b0b0b;
+  --pw-surface-overlay: #101010;
+  --pw-text-primary: #f5f5f7;
+  --pw-text-secondary: #d4d4d8;
+  --pw-text-muted: #a1a1aa;
+  --pw-accent: #c4a7ff;
+  --pw-accent-contrast: #160a2e;
+  --pw-accent-soft: rgba(196,167,255,0.14);
+  --pw-accent-line: rgba(196,167,255,0.3);
+  --pw-danger: #ffaaa5;
+  --pw-danger-soft: rgba(220,120,120,.12);
+  --pw-danger-line: rgba(220,120,120,.25);
+  --pw-border: rgba(255,255,255,.10);
+  --pw-border-strong: rgba(255,255,255,.18);
+  --topbar-bg: rgba(0,0,0,.94);
   --backdrop-bg: rgba(0,0,0,.4);
   --pw-shadow-card: none;
   --pw-shadow-control: none;
-  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.48);
+  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.72);
   --pw-border-width: 1px;
 }
+
+:root[data-style="layered"] {
+  color-scheme: light;
+  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pw-radius-card: 14px;
+  --pw-radius-control: 10px;
+  --pw-canvas: #eef2f7;
+  --pw-surface: #ffffff;
+  --pw-surface-raised: #f8fafc;
+  --pw-surface-overlay: #ffffff;
+  --pw-text-primary: #192331;
+  --pw-text-secondary: #475569;
+  --pw-text-muted: #5b6779;
+  --pw-accent: #1f5eff;
+  --pw-accent-contrast: #ffffff;
+  --pw-accent-soft: rgba(31,94,255,0.09);
+  --pw-accent-line: rgba(31,94,255,0.3);
+  --pw-danger: #b42323;
+  --pw-danger-soft: rgba(180,35,35,.07);
+  --pw-danger-line: rgba(180,35,35,.22);
+  --pw-border: rgba(25,35,49,.09);
+  --pw-border-strong: rgba(25,35,49,.15);
+  --topbar-bg: rgba(255,255,255,.86);
+  --backdrop-bg: rgba(0,0,0,.4);
+  --pw-shadow-card: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.055);
+  --pw-shadow-control: 0 1px 3px rgba(15,23,42,.07);
+  --pw-shadow-overlay: 0 18px 48px rgba(15,23,42,.18);
+  --pw-border-width: 1px;
+}
+:root[data-theme="dark"][data-style="layered"] {
+  color-scheme: dark;
+  --pw-canvas: #0d1420;
+  --pw-surface: #162235;
+  --pw-surface-raised: #223149;
+  --pw-surface-overlay: #1b2a40;
+  --pw-text-primary: #f1f5f9;
+  --pw-text-secondary: #c6d0df;
+  --pw-text-muted: #adbacd;
+  --pw-accent: #7c9eff;
+  --pw-accent-contrast: #101722;
+  --pw-accent-soft: rgba(124,158,255,0.14);
+  --pw-accent-line: rgba(124,158,255,0.3);
+  --pw-danger: #ffaaa5;
+  --pw-danger-soft: rgba(220,120,120,.12);
+  --pw-danger-line: rgba(220,120,120,.25);
+  --pw-border: rgba(226,235,248,.10);
+  --pw-border-strong: rgba(226,235,248,.18);
+  --topbar-bg: rgba(13,20,32,.88);
+  --backdrop-bg: rgba(0,0,0,.4);
+  --pw-shadow-card: 0 1px 2px rgba(0,0,0,.2), 0 10px 28px rgba(0,0,0,.25);
+  --pw-shadow-control: 0 2px 5px rgba(0,0,0,.24);
+  --pw-shadow-overlay: 0 18px 48px rgba(0,0,0,.5);
+  --pw-border-width: 1px;
+}
+
+:root[data-style="github"] {
+  color-scheme: light;
+  --pw-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pw-radius-card: 6px;
+  --pw-radius-control: 6px;
+  --pw-canvas: #f6f8fa;
+  --pw-surface: #ffffff;
+  --pw-surface-raised: #f6f8fa;
+  --pw-surface-overlay: #ffffff;
+  --pw-text-primary: #1f2328;
+  --pw-text-secondary: #59636e;
+  --pw-text-muted: #656d76;
+  --pw-accent: #0969da;
+  --pw-accent-contrast: #ffffff;
+  --pw-accent-soft: rgba(9,105,218,0.09);
+  --pw-accent-line: rgba(9,105,218,0.3);
+  --pw-danger: #b42323;
+  --pw-danger-soft: rgba(180,35,35,.07);
+  --pw-danger-line: rgba(180,35,35,.22);
+  --pw-border: #d1d9e0;
+  --pw-border-strong: #afb8c1;
+  --topbar-bg: rgba(246,248,250,.94);
+  --backdrop-bg: rgba(0,0,0,.4);
+  --pw-shadow-card: 0 1px 2px rgba(31,35,40,.04);
+  --pw-shadow-control: 0 1px 2px rgba(31,35,40,.06);
+  --pw-shadow-overlay: 0 12px 32px rgba(31,35,40,.18);
+  --pw-border-width: 1px;
+}
+:root[data-theme="dark"][data-style="github"] {
+  color-scheme: dark;
+  --pw-canvas: #0d1117;
+  --pw-surface: #161b22;
+  --pw-surface-raised: #21262d;
+  --pw-surface-overlay: #161b22;
+  --pw-text-primary: #e6edf3;
+  --pw-text-secondary: #c9d1d9;
+  --pw-text-muted: #8b949e;
+  --pw-accent: #58a6ff;
+  --pw-accent-contrast: #0d1117;
+  --pw-accent-soft: rgba(88,166,255,0.14);
+  --pw-accent-line: rgba(88,166,255,0.3);
+  --pw-danger: #ff7b72;
+  --pw-danger-soft: rgba(220,120,120,.12);
+  --pw-danger-line: rgba(220,120,120,.25);
+  --pw-border: #30363d;
+  --pw-border-strong: #484f58;
+  --topbar-bg: rgba(13,17,23,.94);
+  --backdrop-bg: rgba(0,0,0,.4);
+  --pw-shadow-card: 0 1px 2px rgba(0,0,0,.20);
+  --pw-shadow-control: 0 1px 2px rgba(0,0,0,.24);
+  --pw-shadow-overlay: 0 16px 40px rgba(0,0,0,.55);
+  --pw-border-width: 1px;
+}
+
+:root[data-style="apple"] {
+  color-scheme: light;
+  --pw-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --pw-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pw-radius-card: 16px;
+  --pw-radius-control: 12px;
+  --pw-canvas: #f5f5f7;
+  --pw-surface: #ffffff;
+  --pw-surface-raised: #f2f2f7;
+  --pw-surface-overlay: #ffffff;
+  --pw-text-primary: #1d1d1f;
+  --pw-text-secondary: #424245;
+  --pw-text-muted: #6e6e73;
+  --pw-accent: #0066cc;
+  --pw-accent-contrast: #ffffff;
+  --pw-accent-soft: rgba(0,102,204,0.09);
+  --pw-accent-line: rgba(0,102,204,0.3);
+  --pw-danger: #b42323;
+  --pw-danger-soft: rgba(180,35,35,.07);
+  --pw-danger-line: rgba(180,35,35,.22);
+  --pw-border: rgba(29,29,31,.08);
+  --pw-border-strong: rgba(29,29,31,.14);
+  --topbar-bg: rgba(245,245,247,.82);
+  --backdrop-bg: rgba(0,0,0,.4);
+  --pw-shadow-card: 0 2px 6px rgba(0,0,0,.045), 0 14px 36px rgba(0,0,0,.055);
+  --pw-shadow-control: 0 1px 3px rgba(0,0,0,.055);
+  --pw-shadow-overlay: 0 20px 56px rgba(0,0,0,.20);
+  --pw-border-width: 1px;
+}
+:root[data-theme="dark"][data-style="apple"] {
+  color-scheme: dark;
+  --pw-canvas: #000000;
+  --pw-surface: #1c1c1e;
+  --pw-surface-raised: #2c2c2e;
+  --pw-surface-overlay: #242426;
+  --pw-text-primary: #f5f5f7;
+  --pw-text-secondary: #d1d1d6;
+  --pw-text-muted: #a1a1a6;
+  --pw-accent: #0a84ff;
+  --pw-accent-contrast: #000000;
+  --pw-accent-soft: rgba(10,132,255,0.14);
+  --pw-accent-line: rgba(10,132,255,0.3);
+  --pw-danger: #ff6961;
+  --pw-danger-soft: rgba(220,120,120,.12);
+  --pw-danger-line: rgba(220,120,120,.25);
+  --pw-border: rgba(255,255,255,.10);
+  --pw-border-strong: rgba(255,255,255,.18);
+  --topbar-bg: rgba(0,0,0,.78);
+  --backdrop-bg: rgba(0,0,0,.4);
+  --pw-shadow-card: 0 2px 8px rgba(0,0,0,.24), 0 14px 34px rgba(0,0,0,.2);
+  --pw-shadow-control: 0 1px 3px rgba(0,0,0,.24);
+  --pw-shadow-overlay: 0 20px 56px rgba(0,0,0,.62);
+  --pw-border-width: 1px;
+}
+:root[data-style="apple"] .topbar { backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px); }
+:root[data-style="amoled"][data-theme="dark"] .item-card { box-shadow: none; }
+:root[data-style="vercel"] .item-card { box-shadow: none; }
+
 
 .appearance-modal{width:min(1040px,100%);max-height:min(88dvh,920px);display:flex;flex-direction:column}.appearance-modal .modal-head{flex:0 0 auto}.appearance-modal .modal-body{max-height:none;overflow:auto;padding:18px}
 .appearance-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}.appearance-description{margin:0;color:var(--muted);font-size:12px}
 .appearance-mode{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--border);border-radius:var(--pw-radius-control);background:var(--bg-elevated)}
 .appearance-mode button{min-height:36px;padding:0 13px;border:1px solid transparent;border-radius:calc(var(--pw-radius-control)*.75);background:transparent;color:var(--body);font-size:12px;font-weight:600}.appearance-mode button[aria-pressed=true]{border-color:var(--border-2);background:var(--bg-modal);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.style-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.style-option{display:flex;min-width:0;min-height:0;flex-direction:column;align-items:stretch;gap:8px;padding:8px;border:1px solid var(--border-2);border-radius:var(--pw-radius-card);background:var(--bg-card);color:var(--text);text-align:left}
+.style-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.style-option{display:flex;min-width:0;min-height:0;flex-direction:column;align-items:stretch;gap:8px;padding:8px;border:1px solid var(--border-2);border-radius:var(--pw-radius-card);background:var(--bg-card);color:var(--text);text-align:left}
 .style-option:hover{border-color:var(--border-hover);background:var(--bg-card-hover)}.style-option[aria-pressed=true]{border:2px solid var(--pw-accent);padding:7px}
 .style-preview{display:block;min-height:114px;padding:8px;border:var(--preview-border-width) solid var(--preview-border);border-radius:var(--preview-radius);background:var(--preview-canvas);box-shadow:var(--preview-shadow);color:var(--preview-text)}
 .style-preview-window{display:flex;height:96px;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--preview-border);border-radius:var(--preview-radius);background:var(--preview-surface)}
 .style-preview-top{display:flex;align-items:center;gap:4px}.style-preview-top i{display:block;width:5px;height:5px;border-radius:50%;background:var(--preview-muted);opacity:.65}.style-preview-title{display:block;color:var(--preview-text);font-size:12px;font-weight:700;line-height:1.2}
 .style-preview-line{display:block;width:78%;height:5px;border-radius:99px;background:var(--preview-muted);opacity:.45}.style-preview-actions{display:flex;align-items:center;gap:6px;margin-top:auto}
 .style-preview-actions b,.style-preview-actions i{display:block;height:18px;min-width:47px;padding:2px 7px;border-radius:var(--preview-radius);background:var(--preview-accent);color:var(--preview-accent-text);font-size:9px;font-style:normal;font-weight:700;text-align:center}.style-preview-actions i{background:var(--preview-raised);color:var(--preview-text);border:1px solid var(--preview-border)}
-.style-option-meta{display:flex;min-height:22px;align-items:center;justify-content:space-between;gap:6px}.style-option-name{overflow:hidden;color:var(--text);font-size:12px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}.style-option-selected{color:var(--pw-accent);font-size:10px;font-weight:700;white-space:nowrap}.style-option[aria-pressed=false] .style-option-selected{display:none}.style-selected-status{margin:14px 0 0;color:var(--muted);font-size:11px}
-@media(max-width:760px){.style-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.appearance-modal .modal-body{padding:12px}.style-preview{min-height:104px}.style-preview-window{height:86px}}@media(max-width:390px){.style-grid{grid-template-columns:1fr}}
+.style-option-meta{display:flex;min-height:22px;align-items:center;justify-content:space-between;gap:6px}.style-option-description{display:block;color:var(--muted);font-size:11px;line-height:1.45;min-height:31px}.style-option-name{overflow:hidden;color:var(--text);font-size:12px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}.style-option-selected{color:var(--pw-accent);font-size:10px;font-weight:700;white-space:nowrap}.style-option[aria-pressed=false] .style-option-selected{display:none}.style-selected-status{margin:14px 0 0;color:var(--muted);font-size:11px}
+@media(max-width:760px){.style-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.appearance-modal .modal-body{padding:12px}.style-preview{min-height:104px}.style-preview-window{height:86px}}@media(max-width:420px){.style-grid{grid-template-columns:1fr}}
 
 
 body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-text-secondary)}.mono,code,pre,kbd,.card-desc.preview,.field textarea,.detail-content.pre{font-family:var(--pw-font-mono)}
@@ -2035,7 +1672,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
     <div class="modal-body"><div class="shortcuts-list" id="shortcutsList"></div></div>
   </div>
 </div>
-<div class="modal-backdrop" id="appearanceModal" role="dialog" aria-modal="true" aria-labelledby="appearanceTitle" aria-describedby="appearanceDescription"><section class="modal appearance-modal"><div class="modal-head"><div><h3 id="appearanceTitle" data-i18n="appearance.title">Appearance</h3><p class="appearance-description" id="appearanceDescription" data-i18n="appearance.description">Choose a visual style for your workspace.</p></div><button class="btn btn-ghost icon-btn" id="closeAppearance" type="button" aria-label="Close appearance settings" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="modal-body"><div class="appearance-toolbar"><p class="appearance-description" data-i18n="appearance.mode.label">Color mode</p><div class="appearance-mode" role="group" aria-label="Color mode"><button type="button" data-theme-choice="light" aria-pressed="true" data-i18n="appearance.light">Light</button><button type="button" data-theme-choice="dark" aria-pressed="false" data-i18n="appearance.dark">Dark</button></div></div><div class="style-grid" id="styleGrid" aria-label="Available visual styles"></div><p class="style-selected-status" id="styleSelectedStatus" role="status" aria-live="polite"></p></div></section></div>
+<div class="modal-backdrop" id="appearanceModal" role="dialog" aria-modal="true" aria-labelledby="appearanceTitle" aria-describedby="appearanceDescription"><section class="modal appearance-modal"><div class="modal-head"><div><h3 id="appearanceTitle" data-i18n="appearance.title">Appearance</h3><p class="appearance-description" id="appearanceDescription" data-i18n="appearance.description">Choose one of six standardized design systems.</p></div><button class="btn btn-ghost icon-btn" id="closeAppearance" type="button" aria-label="Close appearance settings" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="modal-body"><div class="appearance-toolbar"><p class="appearance-description" data-i18n="appearance.mode.label">Color mode</p><div class="appearance-mode" role="group" aria-label="Color mode"><button type="button" data-theme-choice="light" aria-pressed="true" data-i18n="appearance.light">Light</button><button type="button" data-theme-choice="dark" aria-pressed="false" data-i18n="appearance.dark">Dark</button></div></div><div class="style-grid" id="styleGrid" aria-label="Available visual styles"></div><p class="style-selected-status" id="styleSelectedStatus" role="status" aria-live="polite"></p></div></section></div>
 <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
   <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Navigation"><div id="mobileNavRoot"></div></div>
 </div>
@@ -2043,12 +1680,14 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
 <input type="file" id="importFile" accept="application/json,.json" style="display:none">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="application/json" id="stylePresets">{"neo-brutalist":{"name":"Neo Brutalist","descriptions":{"en":"Bold surfaces, offset shadows and a confident green signal.","cs":"Výrazné plochy, odsazené stíny a zelený akcent."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"24px","radiusControl":"999px","light":{"canvas":"#ffffff","surface":"#f0f0f2","raised":"#f5f5f6","overlay":"#f5f5f6","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#087f6b","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"8px 8px 0 #171717, 13px 13px 0 #c6c6c6","shadowControl":"5px 6px 0 #171717, 9px 10px 0 #c6c6c6","shadowOverlay":"10px 10px 0 #171717, 16px 16px 0 #c6c6c6","borderWidth":"1.5px"},"dark":{"canvas":"#101010","surface":"#181818","raised":"#242424","overlay":"#242424","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#43d3b1","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"8px 8px 0 #050505, 13px 13px 0 #686868","shadowControl":"5px 6px 0 #050505, 9px 10px 0 #686868","shadowOverlay":"10px 10px 0 #050505, 16px 16px 0 #686868","borderWidth":"1.5px"}},"clean-slate":{"name":"Clean Slate","descriptions":{"en":"Crisp, balanced and quietly technical.","cs":"Čistý, vyvážený a technicky střídmý."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"8px","radiusControl":"8px","light":{"canvas":"#f8fafc","surface":"#f1f5f9","raised":"#ffffff","overlay":"#ffffff","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#4f46e5","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.09)","shadowControl":"0 2px 6px rgba(0,0,0,.07)","shadowOverlay":"0 18px 48px rgba(0,0,0,.18)","borderWidth":"1px"},"dark":{"canvas":"#0f172a","surface":"#1e293b","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#a5b4fc","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.28)","shadowControl":"0 2px 6px rgba(0,0,0,.22)","shadowOverlay":"0 18px 48px rgba(0,0,0,.48)","borderWidth":"1px"}},"caffeine":{"name":"Caffeine","descriptions":{"en":"Warm neutrals, coffee tones and soft edges.","cs":"Teplé neutrální tóny, káva a měkké hrany."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"10px","radiusControl":"9px","light":{"canvas":"#faf7f3","surface":"#f1eae2","raised":"#ffffff","overlay":"#ffffff","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#79543d","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 3px 9px rgba(77,54,30,.08)","shadowControl":"0 2px 4px rgba(77,54,30,.08)","shadowOverlay":"0 16px 44px rgba(65,46,29,.18)","borderWidth":"1px"},"dark":{"canvas":"#1d1714","surface":"#352920","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#d8aa82","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 3px 9px rgba(0,0,0,.32)","shadowControl":"0 2px 4px rgba(0,0,0,.24)","shadowOverlay":"0 16px 44px rgba(0,0,0,.48)","borderWidth":"1px"}},"ocean-breeze":{"name":"Ocean Breeze","descriptions":{"en":"Cool blue surfaces with a clear sea-glass accent.","cs":"Chladné modré plochy s tyrkysovým akcentem."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"12px","radiusControl":"10px","light":{"canvas":"#f2faff","surface":"#e8f4f8","raised":"#ffffff","overlay":"#ffffff","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#087f8c","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.09)","shadowControl":"0 2px 6px rgba(0,0,0,.07)","shadowOverlay":"0 18px 48px rgba(0,0,0,.18)","borderWidth":"1px"},"dark":{"canvas":"#081e2b","surface":"#143949","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#55d6c7","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.28)","shadowControl":"0 2px 6px rgba(0,0,0,.22)","shadowOverlay":"0 18px 48px rgba(0,0,0,.48)","borderWidth":"1px"}},"retro-arcade":{"name":"Retro Arcade","descriptions":{"en":"High-energy pink and orange with an arcade cabinet edge.","cs":"Růžová a oranžová s nádechem arkádového automatu."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"5px","radiusControl":"5px","light":{"canvas":"#fff7e8","surface":"#ffedcf","raised":"#fff9ee","overlay":"#fff9ee","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#b91c5c","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 4px 0 rgba(50,20,45,.13)","shadowControl":"0 3px 0 rgba(50,20,45,.12)","shadowOverlay":"0 14px 0 rgba(50,20,45,.12)","borderWidth":"1px"},"dark":{"canvas":"#171126","surface":"#2a2141","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#ff729e","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 4px 0 rgba(0,0,0,.32)","shadowControl":"0 3px 0 rgba(0,0,0,.26)","shadowOverlay":"0 14px 0 rgba(0,0,0,.26)","borderWidth":"1px"}},"midnight-bloom":{"name":"Midnight Bloom","descriptions":{"en":"Indigo, orchid and a little muted botanical calm.","cs":"Indigo, orchidej a tlumený botanický klid."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"13px","radiusControl":"10px","light":{"canvas":"#f7f5ff","surface":"#eeebfa","raised":"#ffffff","overlay":"#ffffff","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#6956bf","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.09)","shadowControl":"0 2px 6px rgba(0,0,0,.07)","shadowOverlay":"0 18px 48px rgba(0,0,0,.18)","borderWidth":"1px"},"dark":{"canvas":"#171423","surface":"#2b2640","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#ad9bff","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.28)","shadowControl":"0 2px 6px rgba(0,0,0,.22)","shadowOverlay":"0 18px 48px rgba(0,0,0,.48)","borderWidth":"1px"}},"candyland":{"name":"Candyland","descriptions":{"en":"Soft candy colors with a playful pink highlight.","cs":"Pastelové barvy a hravý růžový akcent."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"15px","radiusControl":"999px","light":{"canvas":"#fff7fb","surface":"#fff0f7","raised":"#ffffff","overlay":"#ffffff","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#b42370","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.09)","shadowControl":"0 2px 6px rgba(0,0,0,.07)","shadowOverlay":"0 18px 48px rgba(0,0,0,.18)","borderWidth":"1px"},"dark":{"canvas":"#21131d","surface":"#3e2436","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#ff9acb","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.28)","shadowControl":"0 2px 6px rgba(0,0,0,.22)","shadowOverlay":"0 18px 48px rgba(0,0,0,.48)","borderWidth":"1px"}},"northern-lights":{"name":"Northern Lights","descriptions":{"en":"Pine green and aurora teal with an airy surface.","cs":"Lesní zeleň a polární tyrkys na vzdušném podkladu."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"12px","radiusControl":"9px","light":{"canvas":"#f3fbf6","surface":"#eaf5ee","raised":"#ffffff","overlay":"#ffffff","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#176b46","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.09)","shadowControl":"0 2px 6px rgba(0,0,0,.07)","shadowOverlay":"0 18px 48px rgba(0,0,0,.18)","borderWidth":"1px"},"dark":{"canvas":"#0d1d18","surface":"#1d382b","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#5bd69a","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.28)","shadowControl":"0 2px 6px rgba(0,0,0,.22)","shadowOverlay":"0 18px 48px rgba(0,0,0,.48)","borderWidth":"1px"}},"vintage-paper":{"name":"Vintage Paper","descriptions":{"en":"Warm archival paper, serif lettering and ink-like borders.","cs":"Teplý papír, patkové písmo a jemné inkoustové linky."},"font":"Georgia, \"Times New Roman\", serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"4px","radiusControl":"4px","light":{"canvas":"#f7f0e2","surface":"#ede3d1","raised":"#ffffff","overlay":"#ffffff","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#79502e","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 3px 9px rgba(77,54,30,.08)","shadowControl":"0 2px 4px rgba(77,54,30,.08)","shadowOverlay":"0 16px 44px rgba(65,46,29,.18)","borderWidth":"1px"},"dark":{"canvas":"#221b16","surface":"#3a2d23","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#d8aa78","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 3px 9px rgba(0,0,0,.32)","shadowControl":"0 2px 4px rgba(0,0,0,.24)","shadowOverlay":"0 16px 44px rgba(0,0,0,.48)","borderWidth":"1px"}},"sunset-horizon":{"name":"Sunset Horizon","descriptions":{"en":"Peach light and burnt orange, warm without going soft.","cs":"Broskvové světlo a pálená oranžová, teplé, ale ne mdlé."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"16px","radiusControl":"999px","light":{"canvas":"#fff3ed","surface":"#ffe8df","raised":"#ffffff","overlay":"#ffffff","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#c34f31","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.09)","shadowControl":"0 2px 6px rgba(0,0,0,.07)","shadowOverlay":"0 18px 48px rgba(0,0,0,.18)","borderWidth":"1px"},"dark":{"canvas":"#241613","surface":"#472a23","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#ff9475","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.28)","shadowControl":"0 2px 6px rgba(0,0,0,.22)","shadowOverlay":"0 18px 48px rgba(0,0,0,.48)","borderWidth":"1px"}},"starry-night":{"name":"Starry Night","descriptions":{"en":"Deep indigo, cool blue light and an editorial serif touch.","cs":"Hluboké indigo, chladné modré světlo a redakční patkové písmo."},"font":"Georgia, \"Times New Roman\", serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"10px","radiusControl":"8px","light":{"canvas":"#f1f5ff","surface":"#e8eefb","raised":"#ffffff","overlay":"#ffffff","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#315fa8","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.09)","shadowControl":"0 2px 6px rgba(0,0,0,.07)","shadowOverlay":"0 18px 48px rgba(0,0,0,.18)","borderWidth":"1px"},"dark":{"canvas":"#10172a","surface":"#243251","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#96b7ff","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.28)","shadowControl":"0 2px 6px rgba(0,0,0,.22)","shadowOverlay":"0 18px 48px rgba(0,0,0,.48)","borderWidth":"1px"}},"orange-diffusion":{"name":"Orange Diffusion","descriptions":{"en":"Paper warmth with a sharp burnt-orange action color.","cs":"Teplý papírový základ s výraznou pálenou oranžovou."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"8px","radiusControl":"8px","light":{"canvas":"#fff6ed","surface":"#f7ece0","raised":"#ffffff","overlay":"#ffffff","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#b04f2d","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 3px 9px rgba(77,54,30,.08)","shadowControl":"0 2px 4px rgba(77,54,30,.08)","shadowOverlay":"0 16px 44px rgba(65,46,29,.18)","borderWidth":"1px"},"dark":{"canvas":"#201813","surface":"#3d2c22","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#f19a70","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 3px 9px rgba(0,0,0,.32)","shadowControl":"0 2px 4px rgba(0,0,0,.24)","shadowOverlay":"0 16px 44px rgba(0,0,0,.48)","borderWidth":"1px"}},"monochrome-pro":{"name":"Monochrome Pro","descriptions":{"en":"Precise, contrast-led black and white.","cs":"Přesná černobílá estetika s důrazem na kontrast."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"6px","radiusControl":"6px","light":{"canvas":"#ffffff","surface":"#f4f4f4","raised":"#ffffff","overlay":"#ffffff","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#050505","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.09)","shadowControl":"0 2px 6px rgba(0,0,0,.07)","shadowOverlay":"0 18px 48px rgba(0,0,0,.18)","borderWidth":"1px"},"dark":{"canvas":"#050505","surface":"#1b1b1b","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#f5f5f5","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 7px 20px rgba(0,0,0,.28)","shadowControl":"0 2px 6px rgba(0,0,0,.22)","shadowOverlay":"0 18px 48px rgba(0,0,0,.48)","borderWidth":"1px"}},"mono":{"name":"Mono","descriptions":{"en":"An almost terminal-like grayscale interface with monospace throughout.","cs":"Téměř terminálové šedé rozhraní s monospaced písmem."},"font":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"2px","radiusControl":"2px","light":{"canvas":"#ffffff","surface":"#f1f1f1","raised":"#ffffff","overlay":"#ffffff","primary":"#171717","secondary":"#444444","muted":"#606060","accent":"#555555","accentContrast":"#ffffff","accentSoft":"rgba(0,0,0,.055)","accentLine":"rgba(0,0,0,.14)","border":"rgba(0,0,0,.14)","borderStrong":"rgba(0,0,0,.24)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.9)","backdrop":"rgba(0,0,0,.4)","shadowCard":"none","shadowControl":"none","shadowOverlay":"0 18px 48px rgba(0,0,0,.18)","borderWidth":"1px"},"dark":{"canvas":"#0d0d0d","surface":"#242424","raised":"#302b34","overlay":"#302b34","primary":"#f5f5f5","secondary":"#d0d0d0","muted":"#b8b8b8","accent":"#d0d0d0","accentContrast":"#080808","accentSoft":"rgba(255,255,255,.08)","accentLine":"rgba(255,255,255,.15)","border":"rgba(255,255,255,.15)","borderStrong":"rgba(255,255,255,.25)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(10,10,12,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"none","shadowControl":"none","shadowOverlay":"0 18px 48px rgba(0,0,0,.48)","borderWidth":"1px"}}}</script>
+<script type="application/json" id="stylePresets">{"vercel":{"name":"Vercel","descriptions":{"en":"Monochrome, crisp borders and a restrained developer-first surface.","cs":"Monochromatický, ostré linky a střídmý vývojářský vzhled."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"8px","radiusControl":"7px","light":{"canvas":"#ffffff","surface":"#fafafa","raised":"#f4f4f5","overlay":"#ffffff","primary":"#171717","secondary":"#525252","muted":"#656565","accent":"#111111","accentContrast":"#ffffff","accentSoft":"rgba(17,17,17,0.09)","accentLine":"rgba(17,17,17,0.3)","border":"rgba(0,0,0,.09)","borderStrong":"rgba(0,0,0,.16)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 1px 2px rgba(0,0,0,.025)","shadowControl":"0 1px 2px rgba(0,0,0,.035)","shadowOverlay":"0 16px 40px rgba(0,0,0,.12)","borderWidth":"1px"},"dark":{"canvas":"#000000","surface":"#0a0a0a","raised":"#141414","overlay":"#0d0d0d","primary":"#ededed","secondary":"#c2c2c2","muted":"#a3a3a3","accent":"#ededed","accentContrast":"#000000","accentSoft":"rgba(237,237,237,0.14)","accentLine":"rgba(237,237,237,0.3)","border":"rgba(255,255,255,.10)","borderStrong":"rgba(255,255,255,.18)","danger":"#e0a0a0","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(0,0,0,.92)","backdrop":"rgba(0,0,0,.4)","shadowCard":"none","shadowControl":"none","shadowOverlay":"0 16px 44px rgba(0,0,0,.55)","borderWidth":"1px"}},"neuromorph":{"name":"Neuromorph","descriptions":{"en":"Soft tactile surfaces, paired highlights and recessed controls.","cs":"Měkké hmatové povrchy, protilehlé odlesky a zapuštěné ovládání."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"18px","radiusControl":"14px","light":{"canvas":"#e7eaf0","surface":"#e7eaf0","raised":"#eef1f6","overlay":"#edf0f5","primary":"#202733","secondary":"#404a58","muted":"#586474","accent":"#315bb5","accentContrast":"#ffffff","accentSoft":"rgba(49,91,181,0.09)","accentLine":"rgba(49,91,181,0.3)","border":"rgba(85,101,124,.12)","borderStrong":"rgba(85,101,124,.20)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(231,234,240,.88)","backdrop":"rgba(0,0,0,.4)","shadowCard":"9px 9px 18px #c5c9d0, -9px -9px 18px #ffffff","shadowControl":"5px 5px 10px #c5c9d0, -5px -5px 10px #ffffff","shadowOverlay":"12px 12px 24px #c5c9d0, -12px -12px 24px #ffffff","borderWidth":"1px"},"dark":{"canvas":"#252c37","surface":"#252c37","raised":"#2d3643","overlay":"#303947","primary":"#f2f5f9","secondary":"#cbd3df","muted":"#b0bac9","accent":"#9db8ff","accentContrast":"#202630","accentSoft":"rgba(157,184,255,0.14)","accentLine":"rgba(157,184,255,0.3)","border":"rgba(233,240,250,.10)","borderStrong":"rgba(233,240,250,.18)","danger":"#ffaaa5","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(37,44,55,.88)","backdrop":"rgba(0,0,0,.4)","shadowCard":"9px 9px 18px #1c222b, -9px -9px 18px #303947","shadowControl":"5px 5px 10px #1c222b, -5px -5px 10px #303947","shadowOverlay":"12px 12px 24px #1c222b, -12px -12px 24px #303947","borderWidth":"1px"}},"amoled":{"name":"AMOLED","descriptions":{"en":"True black OLED canvas, restrained surfaces and a precise violet signal.","cs":"Absolutní černá pro OLED, minimální plochy a přesný fialový akcent."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"10px","radiusControl":"8px","light":{"canvas":"#ffffff","surface":"#f7f7f8","raised":"#f1f1f3","overlay":"#ffffff","primary":"#18181b","secondary":"#44444b","muted":"#62626b","accent":"#5b38ba","accentContrast":"#ffffff","accentSoft":"rgba(91,56,186,0.09)","accentLine":"rgba(91,56,186,0.3)","border":"rgba(0,0,0,.10)","borderStrong":"rgba(0,0,0,.18)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.94)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 1px 3px rgba(0,0,0,.035)","shadowControl":"none","shadowOverlay":"0 16px 44px rgba(0,0,0,.16)","borderWidth":"1px"},"dark":{"canvas":"#000000","surface":"#050505","raised":"#0b0b0b","overlay":"#101010","primary":"#f5f5f7","secondary":"#d4d4d8","muted":"#a1a1aa","accent":"#c4a7ff","accentContrast":"#160a2e","accentSoft":"rgba(196,167,255,0.14)","accentLine":"rgba(196,167,255,0.3)","border":"rgba(255,255,255,.10)","borderStrong":"rgba(255,255,255,.18)","danger":"#ffaaa5","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(0,0,0,.94)","backdrop":"rgba(0,0,0,.4)","shadowCard":"none","shadowControl":"none","shadowOverlay":"0 18px 48px rgba(0,0,0,.72)","borderWidth":"1px"}},"layered":{"name":"Layered","descriptions":{"en":"Clear surface hierarchy, controlled elevation and stacked depth.","cs":"Jasná hierarchie ploch, řízená elevace a vrstvená hloubka."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"14px","radiusControl":"10px","light":{"canvas":"#eef2f7","surface":"#ffffff","raised":"#f8fafc","overlay":"#ffffff","primary":"#192331","secondary":"#475569","muted":"#5b6779","accent":"#1f5eff","accentContrast":"#ffffff","accentSoft":"rgba(31,94,255,0.09)","accentLine":"rgba(31,94,255,0.3)","border":"rgba(25,35,49,.09)","borderStrong":"rgba(25,35,49,.15)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(255,255,255,.86)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.055)","shadowControl":"0 1px 3px rgba(15,23,42,.07)","shadowOverlay":"0 18px 48px rgba(15,23,42,.18)","borderWidth":"1px"},"dark":{"canvas":"#0d1420","surface":"#162235","raised":"#223149","overlay":"#1b2a40","primary":"#f1f5f9","secondary":"#c6d0df","muted":"#adbacd","accent":"#7c9eff","accentContrast":"#101722","accentSoft":"rgba(124,158,255,0.14)","accentLine":"rgba(124,158,255,0.3)","border":"rgba(226,235,248,.10)","borderStrong":"rgba(226,235,248,.18)","danger":"#ffaaa5","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(13,20,32,.88)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 1px 2px rgba(0,0,0,.2), 0 10px 28px rgba(0,0,0,.25)","shadowControl":"0 2px 5px rgba(0,0,0,.24)","shadowOverlay":"0 18px 48px rgba(0,0,0,.5)","borderWidth":"1px"}},"github":{"name":"GitHub","descriptions":{"en":"Primer-inspired neutral surfaces, blue actions and precise borders.","cs":"Neutrální povrchy ve stylu Primer, modré akce a přesné linky."},"font":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"6px","radiusControl":"6px","light":{"canvas":"#f6f8fa","surface":"#ffffff","raised":"#f6f8fa","overlay":"#ffffff","primary":"#1f2328","secondary":"#59636e","muted":"#656d76","accent":"#0969da","accentContrast":"#ffffff","accentSoft":"rgba(9,105,218,0.09)","accentLine":"rgba(9,105,218,0.3)","border":"#d1d9e0","borderStrong":"#afb8c1","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(246,248,250,.94)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 1px 2px rgba(31,35,40,.04)","shadowControl":"0 1px 2px rgba(31,35,40,.06)","shadowOverlay":"0 12px 32px rgba(31,35,40,.18)","borderWidth":"1px"},"dark":{"canvas":"#0d1117","surface":"#161b22","raised":"#21262d","overlay":"#161b22","primary":"#e6edf3","secondary":"#c9d1d9","muted":"#8b949e","accent":"#58a6ff","accentContrast":"#0d1117","accentSoft":"rgba(88,166,255,0.14)","accentLine":"rgba(88,166,255,0.3)","border":"#30363d","borderStrong":"#484f58","danger":"#ff7b72","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(13,17,23,.94)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 1px 2px rgba(0,0,0,.20)","shadowControl":"0 1px 2px rgba(0,0,0,.24)","shadowOverlay":"0 16px 40px rgba(0,0,0,.55)","borderWidth":"1px"}},"apple":{"name":"Apple","descriptions":{"en":"Native system typography, generous radii and quiet translucent layers.","cs":"Nativní systémová typografie, velkorysé rádiusy a jemně průsvitné vrstvy."},"font":"-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", system-ui, sans-serif","mono":"ui-monospace, SFMono-Regular, Menlo, Consolas, monospace","radiusCard":"16px","radiusControl":"12px","light":{"canvas":"#f5f5f7","surface":"#ffffff","raised":"#f2f2f7","overlay":"#ffffff","primary":"#1d1d1f","secondary":"#424245","muted":"#6e6e73","accent":"#0066cc","accentContrast":"#ffffff","accentSoft":"rgba(0,102,204,0.09)","accentLine":"rgba(0,102,204,0.3)","border":"rgba(29,29,31,.08)","borderStrong":"rgba(29,29,31,.14)","danger":"#b42323","dangerSoft":"rgba(180,35,35,.07)","dangerLine":"rgba(180,35,35,.22)","topbar":"rgba(245,245,247,.82)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 2px 6px rgba(0,0,0,.045), 0 14px 36px rgba(0,0,0,.055)","shadowControl":"0 1px 3px rgba(0,0,0,.055)","shadowOverlay":"0 20px 56px rgba(0,0,0,.20)","borderWidth":"1px"},"dark":{"canvas":"#000000","surface":"#1c1c1e","raised":"#2c2c2e","overlay":"#242426","primary":"#f5f5f7","secondary":"#d1d1d6","muted":"#a1a1a6","accent":"#0a84ff","accentContrast":"#000000","accentSoft":"rgba(10,132,255,0.14)","accentLine":"rgba(10,132,255,0.3)","border":"rgba(255,255,255,.10)","borderStrong":"rgba(255,255,255,.18)","danger":"#ff6961","dangerSoft":"rgba(220,120,120,.12)","dangerLine":"rgba(220,120,120,.25)","topbar":"rgba(0,0,0,.78)","backdrop":"rgba(0,0,0,.4)","shadowCard":"0 2px 8px rgba(0,0,0,.24), 0 14px 34px rgba(0,0,0,.2)","shadowControl":"0 1px 3px rgba(0,0,0,.24)","shadowOverlay":"0 20px 56px rgba(0,0,0,.62)","borderWidth":"1px"}}}</script>
 <script>
 (() => {
   'use strict';
   const STYLE_PRESETS = JSON.parse(document.getElementById('stylePresets').textContent);
-  const DEFAULT_STYLE = 'neo-brutalist';
+  const DEFAULT_STYLE = 'vercel';
+  const LEGACY_STYLE_MAP = {'neo-brutalist':'layered','clean-slate':'vercel','caffeine':'apple','ocean-breeze':'github','retro-arcade':'apple','midnight-bloom':'neuromorph','candyland':'apple','northern-lights':'github','vintage-paper':'apple','sunset-horizon':'apple','starry-night':'neuromorph','orange-diffusion':'apple','monochrome-pro':'amoled','mono':'vercel'};
+  const normalizeStyle = (value) => Object.prototype.hasOwnProperty.call(STYLE_PRESETS, value) ? value : (LEGACY_STYLE_MAP[value] || DEFAULT_STYLE);
 
   /* ============================================================
      I18N
@@ -2226,7 +1865,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
       'palette.web.hint': 'Otevře se v nové kartě',
       'palette.empty.hint': 'Pište pro hledání, nebo vyberte akci',
       'theme.toggle': 'Přepnout motiv', 'theme.switchToLight': 'Přepnout na světlý motiv', 'theme.switchToDark': 'Přepnout na tmavý motiv',
-      'appearance.title': 'Vzhled','appearance.description': 'Vyberte vizuální styl svého workspace.','appearance.mode.label': 'Barevný režim','appearance.light': 'Světlý','appearance.dark': 'Tmavý','appearance.choose': 'Vybrat vzhled','appearance.selected': 'Vybráno','appearance.active': 'Aktivní styl: {style}','appearance.changed': 'Vzhled aktualizován',
+      'appearance.title': 'Vzhled','appearance.description': 'Vyberte jeden ze šesti sjednocených design systémů.','appearance.mode.label': 'Barevný režim','appearance.light': 'Světlý','appearance.dark': 'Tmavý','appearance.choose': 'Vybrat vzhled','appearance.selected': 'Vybráno','appearance.active': 'Aktivní styl: {style}','appearance.changed': 'Vzhled aktualizován',
       'lang.toggle': 'Přepnout jazyk', 'lang.en': 'EN', 'lang.cs': 'CS',
       'a11y.close': 'Zavřít', 'a11y.menu': 'Otevřít navigaci',
       'cmd.group.create': 'Vytvořit', 'cmd.group.goto': 'Přejít', 'cmd.group.settings': 'Nastavení',
@@ -2392,7 +2031,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
     current: 'bookmarks',
     lang: 'en',
     theme: 'light',
-    style: 'neo-brutalist',
+    style: DEFAULT_STYLE,
     view: 'list',
     sort: 'newest',
     query: '',
@@ -2665,7 +2304,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
           items: normalizeItems(parsed.items),
           lang: preferences.lang === 'cs' ? 'cs' : 'en',
           theme: preferences.theme === 'dark' ? 'dark' : 'light',
-          style: Object.prototype.hasOwnProperty.call(STYLE_PRESETS, preferences.style) ? preferences.style : DEFAULT_STYLE,
+          style: normalizeStyle(preferences.style),
           view: preferences.view === 'grid' ? 'grid' : 'list',
           catFilters: normalizeFilters(preferences.catFilters)
         };
@@ -2711,7 +2350,8 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
      ============================================================ */
   const applyTheme = () => {
     document.documentElement.setAttribute('data-theme', state.theme);
-    document.documentElement.setAttribute('data-style', STYLE_PRESETS[state.style] ? state.style : DEFAULT_STYLE);
+    state.style = normalizeStyle(state.style);
+    document.documentElement.setAttribute('data-style', state.style);
     const btn = $('themeToggle');
     if (btn) {
       const label = state.theme === 'dark' ? t('theme.switchToLight') : t('theme.switchToDark');
@@ -2726,12 +2366,12 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
   const renderStylePicker = () => {
     const grid = $('styleGrid');
     if (!grid) return;
-    const selected = STYLE_PRESETS[state.style] || STYLE_PRESETS[DEFAULT_STYLE];
+    const selected = STYLE_PRESETS[normalizeStyle(state.style)];
     grid.innerHTML = Object.entries(STYLE_PRESETS).map(([id, preset]) => {
       const colors = preset[state.theme];
       const previewStyle = ['--preview-canvas:' + colors.canvas,'--preview-surface:' + colors.surface,'--preview-raised:' + colors.raised,'--preview-text:' + colors.primary,'--preview-muted:' + colors.muted,'--preview-accent:' + colors.accent,'--preview-accent-text:' + colors.accentContrast,'--preview-border:' + colors.borderStrong,'--preview-border-width:' + colors.borderWidth,'--preview-radius:' + preset.radiusCard,'--preview-shadow:' + colors.shadowCard].join(';');
       const isSelected = id === state.style;
-      return `<button class="style-option" type="button" data-style-select="${id}" aria-pressed="${String(isSelected)}" aria-label="${escapeHtml(preset.name)}"><span class="style-preview" style="${escapeHtml(previewStyle)}"><span class="style-preview-window"><span class="style-preview-top"><i></i><i></i><i></i></span><span class="style-preview-title">Workspace</span><span class="style-preview-line"></span><span class="style-preview-actions"><b>Primary</b><i>Accent</i></span></span></span><span class="style-option-meta"><span class="style-option-name">${escapeHtml(preset.name)}</span><span class="style-option-selected">${escapeHtml(t('appearance.selected'))}</span></span></button>`;
+      return `<button class="style-option" type="button" data-style-select="${id}" aria-pressed="${String(isSelected)}" aria-label="${escapeHtml(preset.name)}"><span class="style-preview" style="${escapeHtml(previewStyle)}"><span class="style-preview-window"><span class="style-preview-top"><i></i><i></i><i></i></span><span class="style-preview-title">Workspace</span><span class="style-preview-line"></span><span class="style-preview-actions"><b>Primary</b><i>Accent</i></span></span></span><span class="style-option-meta"><span class="style-option-name">${escapeHtml(preset.name)}</span><span class="style-option-selected">${escapeHtml(t('appearance.selected'))}</span></span><span class="style-option-description">${escapeHtml((preset.descriptions && preset.descriptions[state.lang]) || '')}</span></button>`;
     }).join('');
     $('styleSelectedStatus').textContent = t('appearance.active').replace('{style}', selected.name);
     document.querySelectorAll('[data-theme-choice]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === state.theme)));
@@ -3569,6 +3209,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
       preferences: {
         lang: state.lang,
         theme: state.theme,
+        style: state.style,
         view: state.view,
         catFilters: state.catFilters
       }
@@ -3625,7 +3266,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
             if (hasPreferences) {
               state.lang = preferences.lang === 'cs' ? 'cs' : 'en';
               state.theme = preferences.theme === 'dark' ? 'dark' : 'light';
-              state.style = Object.prototype.hasOwnProperty.call(STYLE_PRESETS, preferences.style) ? preferences.style : DEFAULT_STYLE;
+              state.style = normalizeStyle(preferences.style);
               state.view = preferences.view === 'list' ? 'list' : 'grid';
               state.catFilters = normalizeFilters(preferences.catFilters);
             }
@@ -4033,7 +3674,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
     state.items = stored ? stored.items : normalizeItems(SEED);
     state.lang = stored ? stored.lang : (document.documentElement.getAttribute('lang') === 'cs' ? 'cs' : 'en');
     state.theme = stored ? stored.theme : (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
-    state.style = stored ? stored.style : (STYLE_PRESETS[document.documentElement.getAttribute('data-style')] ? document.documentElement.getAttribute('data-style') : DEFAULT_STYLE);
+    state.style = normalizeStyle(stored ? stored.style : document.documentElement.getAttribute('data-style'));
     state.view = stored ? stored.view : 'list';
     state.catFilters = stored ? stored.catFilters : defaultFilters();
     if (!stored) saveToStorage();
@@ -4066,7 +3707,7 @@ body{font-family:var(--pw-font-ui);background:var(--pw-canvas);color:var(--pw-te
       state.items = latest.items;
       state.lang = latest.lang;
       state.theme = latest.theme;
-      state.style = latest.style || DEFAULT_STYLE;
+      state.style = normalizeStyle(latest.style);
       state.view = latest.view;
       state.catFilters = latest.catFilters;
     } else if (event.key === STORAGE_KEY || event.key === null) {
