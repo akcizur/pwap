@@ -28,8 +28,9 @@ A fast, bilingual (Czech / English) personal workspace for bookmarks, prompt tem
 - Import validation, HTTP(S)-only external links and a 5 MB file-size limit.
 - Cross-tab synchronization for the same site origin.
 - Installable PWA with app shortcuts, offline app shell and update notification.
-- Responsive layout, iOS safe-area support, visible touch actions, reduced-motion support and a compact list / optional grid view.
-- Minimal monochrome interface with a focused search overlay, list-first layout and optional grid view.
+- Responsive layout, 44px touch targets, iOS safe-area support, visible accent focus, reduced-motion support and a compact list / optional grid view.
+- Tokenized monochrome design system with one active accent, native system typography and validated dark/light contrast.
+- Install offer shown only after the workspace contains at least two records; the offer can be dismissed locally.
 
 ## Run locally
 
@@ -61,9 +62,13 @@ All workspace records stay in this browser's localStorage under workspace.v1. Th
 - Clearing browser site data also clears the locally stored workspace.
 - Imported links are restricted to HTTP and HTTPS. Import files are limited to 5 MB.
 
+## Design system
+
+`DESIGN.md` is the contributor-facing design contract. It documents color, typography, spacing, motion, component states, accessibility and PWA behavior. The implementation uses one central set of CSS tokens and compatibility aliases so the existing interface remains framework-free.
+
 ## Validation
 
-The deployment workflow runs python3 scripts/validate.py, extracts inline JavaScript, and checks JavaScript syntax with Node.
+The deployment workflow runs `python3 scripts/validate.py`, checks dark/light token contrast, verifies required accessibility and PWA contracts, extracts inline JavaScript, and checks JavaScript syntax with Node.
 
 Run the static project validator locally:
 
