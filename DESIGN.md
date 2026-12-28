@@ -108,3 +108,29 @@ Do not rename the established storage keys or silently transform the backup form
 Run `python3 scripts/validate.py` before merging. CI also extracts inline scripts and runs Node syntax checks. The validator checks required assets, manifest paths and icon dimensions, CSS structure, required tokens, theme contrast ratios, single-accent aliases, focus styles, reduced-motion support, target sizing, runtime dependency boundaries, language/theme synchronization, install gating, service-worker cache version and offline shell assets.
 
 This file is the contributor-facing design contract. Change the tokens here and in the central CSS block together; component styles should use tokens or the legacy aliases, not invent new theme colors.
+
+
+## Selectable visual styles
+
+The appearance gallery is available from the palette button in the top bar. It contains 14 selectable styles, each with a light and dark palette:
+
+- Neo Brutalist
+- Clean Slate
+- Caffeine
+- Ocean Breeze
+- Retro Arcade
+- Midnight Bloom
+- Candyland
+- Northern Lights
+- Vintage Paper
+- Sunset Horizon
+- Starry Night
+- Orange Diffusion
+- Monochrome Pro
+- Mono
+
+Each preset changes real interface tokens for surfaces, text, accent, borders, typography, radius and elevation. The gallery previews the currently selected light/dark mode. The default for a fresh workspace is **Neo Brutalist, light**. Existing stored light/dark preference is preserved when the gallery is introduced.
+
+The active style is stored as the `style` preference under the existing `workspace.v1` key. Full backups export and restore this value. Older backups that do not contain a style continue to import using the default style. No user records are modified by a visual-style change.
+
+Style palettes are embedded as JSON in the static HTML and validated in CI. Every light/dark preset is checked for 4.5:1 text and filled-action contrast and 3:1 focus-indicator contrast. The gallery introduces no external scripts, fonts, requests or runtime dependencies.

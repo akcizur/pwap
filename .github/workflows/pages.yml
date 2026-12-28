@@ -39,7 +39,9 @@ jobs:
               def handle_starttag(self, tag, attrs):
                   if tag == "script":
                       attrs = dict(attrs)
-                      self.current = None if attrs.get("src") else []
+                      script_type = (attrs.get("type") or "text/javascript").split(";")[0].strip().lower()
+                      is_javascript = script_type in {"text/javascript", "application/javascript", "module"}
+                      self.current = None if attrs.get("src") or not is_javascript else []
               def handle_data(self, data):
                   if self.current is not None:
                       self.current.append(data)
