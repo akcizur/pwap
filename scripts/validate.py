@@ -260,7 +260,7 @@ if "style: state.style" not in backup_export:
     fail("JSON backup export must include the selected visual style.")
 if "preferences.style" not in index_html[index_html.find("const importJSON"):]:
     fail("Backup import must restore the selected visual style.")
-if "state.style = latest.style" not in index_html:
+if "state.style = normalizeStyle(latest.style)" not in index_html:
     fail("Cross-tab synchronization must include the selected visual style.")
 
 if "./manifest.json" not in index_html or "./favicon.svg" not in index_html or "./sw.js" not in index_html:
