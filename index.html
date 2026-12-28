@@ -1456,6 +1456,7 @@ main.item-page-open > #emptyState { display: none !important; }
 
     if (!n) return { score: 1, indices: [] };
 
+    // Prefer a real phrase/substring match anywhere in the field.
     const idx = h.indexOf(n);
     if (idx !== -1) {
       const indices = [];
@@ -1463,16 +1464,32 @@ main.item-page-open > #emptyState { display: none !important; }
       return { score: 100 - idx, indices };
     }
 
-    let ni = 0;
-    const indices = [];
-    for (let i = 0; i < h.length && ni < n.length; i++) {
-      if (h[i] === n[ni]) {
-        indices.push(sourceIndex(i));
-        ni++;
+    // Fuzzy fallback is deliberately word-local. Matching characters spread
+    // across a complete sentence made unrelated records appear for short queries.
+    if (n.length < 3 || /\\s/u.test(n)) return null;
+
+    let best = null;
+    const tokenPattern = /[\\p{L}\\p{N}]+/gu;
+    for (const token of h.matchAll(tokenPattern)) {
+      let next = 0;
+      const positions = [];
+      for (let i = 0; i < token[0].length && next < n.length; i++) {
+        if (token[0][i] === n[next]) {
+          positions.push(i);
+          next++;
+        }
       }
+      if (next !== n.length) continue;
+
+      const gap = positions[positions.length - 1] - positions[0] + 1 - n.length;
+      const gapLimit = Math.max(1, Math.floor(n.length / 2));
+      if (gap > gapLimit) continue;
+
+      const indices = positions.map((position) => sourceIndex(token.index + position));
+      const score = 35 - gap * 5 - token.index * 0.01;
+      if (!best || score > best.score) best = { score, indices };
     }
-    if (ni < n.length) return null;
-    return { score: 10, indices };
+    return best;
   };
 
   const fuzzyHighlight = (query, text) => {
