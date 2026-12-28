@@ -203,11 +203,58 @@ if "workspace.install-dismissed.v1" not in index_html or "savedCount >= 2" not i
 if "installDismissBtn" not in index_html or "updateInstallOffer();" not in index_html:
     fail("Install CTA dismiss/refresh behavior is incomplete.")
 
-if 'data-accent="blue"' not in index_html:
-    fail("The root document must declare the default accent.")
-for accent in ("violet", "mint", "amber"):
-    if f'data-accent="{accent}"' not in stylesheet:
-        fail(f"Curated {accent} accent is missing.")
+style_data_match = re.search(r'<script type="application/json" id="stylePresets">(.*?)</script>', index_html, re.S)
+if not style_data_match:
+    fail("index.html: embedded style preset data is missing.")
+    style_presets = {}
+else:
+    try:
+        style_presets = json.loads(style_data_match.group(1))
+    except json.JSONDecodeError as error:
+        fail(f"index.html: embedded style preset data is invalid: {error}")
+        style_presets = {}
+
+expected_styles = {"neo-brutalist", "clean-slate", "caffeine", "ocean-breeze", "retro-arcade", "midnight-bloom", "candyland", "northern-lights", "vintage-paper", "sunset-horizon", "starry-night", "orange-diffusion", "monochrome-pro", "mono"}
+if set(style_presets) != expected_styles:
+    fail("Style gallery must contain exactly the 14 documented presets.")
+if 'data-style="neo-brutalist"' not in index_html or "const DEFAULT_STYLE = 'neo-brutalist';" not in index_html:
+    fail("The default style must be Neo Brutalist.")
+
+for style_id, preset in style_presets.items():
+    for token in ("name", "font", "mono", "radiusCard", "radiusControl", "light", "dark"):
+        if token not in preset:
+            fail(f"{style_id}: missing style property {token}.")
+    for mode_name in ("light", "dark"):
+        palette = preset.get(mode_name, {})
+        for token in ("canvas", "surface", "primary", "secondary", "muted", "accent", "accentContrast"):
+            if token not in palette:
+                fail(f"{style_id}/{mode_name}: missing palette value {token}.")
+        if all(token in palette for token in ("canvas", "surface", "primary", "secondary", "muted", "accent", "accentContrast")):
+            for surface in ("canvas", "surface"):
+                for text_color in ("primary", "secondary", "muted"):
+                    ratio = contrast(palette[text_color], palette[surface])
+                    if ratio is None or ratio < 4.5:
+                        fail(f"{style_id}/{mode_name}: {text_color} on {surface} fails WCAG AA.")
+            cta_ratio = contrast(palette["accent"], palette["accentContrast"])
+            focus_ratio = contrast(palette["accent"], palette["canvas"])
+            if cta_ratio is None or cta_ratio < 4.5:
+                fail(f"{style_id}/{mode_name}: primary action contrast fails WCAG AA.")
+            if focus_ratio is None or focus_ratio < 3:
+                fail(f"{style_id}/{mode_name}: focus indicator contrast fails 3:1.")
+
+for style_id in expected_styles:
+    if f':root[data-style="{style_id}"]' not in stylesheet:
+        fail(f"Missing CSS implementation for style {style_id}.")
+if 'id="appearanceToggle"' not in index_html or 'id="appearanceModal"' not in index_html:
+    fail("The style gallery must have a visible trigger and an accessible dialog.")
+if "data-style-select" not in index_html or "aria-pressed" not in index_html:
+    fail("Style choices must be interactive and expose their selected state.")
+if "state.style = nextStyle" not in index_html or "style: state.style" not in index_html:
+    fail("Selected style must be applied and saved locally.")
+if "preferences.style" not in index_html[index_html.find("const importJSON"):]:
+    fail("Backup import must restore the selected visual style.")
+if "state.style = latest.style" not in index_html:
+    fail("Cross-tab synchronization must include the selected visual style.")
 
 if "./manifest.json" not in index_html or "./favicon.svg" not in index_html or "./sw.js" not in index_html:
     fail("index.html is missing a required relative PWA reference.")
@@ -273,8 +320,8 @@ for asset in parser.assets:
         fail(f"Missing local HTML asset: {asset}")
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-if "workspace-v13" not in sw:
-    fail("Service-worker cache version was not bumped to workspace-v13.")
+if "workspace-v14" not in sw:
+    fail("Service-worker cache version was not bumped to workspace-v14.")
 for asset in ("./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"):
     if asset not in sw:
         fail(f"Service-worker core cache is missing {asset}.")

@@ -23,14 +23,15 @@ A fast, bilingual (Czech / English) personal workspace for bookmarks, prompt tem
 - Explicit web search from the command palette with Google and DuckDuckGo (opens in a new tab).
 - Undo / redo for content changes (Ctrl/⌘ + Z, Ctrl/⌘ + Shift + Z).
 - Keyboard help (?), card navigation (J / K) and category switching (1 to 4).
-- Czech / English interface and dark / light themes.
+- Czech / English interface and a selectable visual-style gallery with 14 styles in light and dark modes.
 - Full JSON backup and restore, including interface preferences.
 - Import validation, HTTP(S)-only external links and a 5 MB file-size limit.
 - Cross-tab synchronization for the same site origin.
 - Installable PWA with app shortcuts, offline app shell and update notification.
 - Responsive layout, 44px touch targets, iOS safe-area support, visible accent focus, reduced-motion support and a compact list / optional grid view.
-- Tokenized monochrome design system with one active accent, native system typography and validated dark/light contrast.
+- Tokenized appearance system with 14 selectable visual styles, each with light and dark modes, native/system typography options and validated contrast.
 - Install offer shown only after the workspace contains at least two records; the offer can be dismissed locally.
+- Visual style selection is saved in local preferences and included in workspace backup/restore.
 
 ## Run locally
 
@@ -64,11 +65,11 @@ All workspace records stay in this browser's localStorage under workspace.v1. Th
 
 ## Design system
 
-`DESIGN.md` is the contributor-facing design contract. It documents color, typography, spacing, motion, component states, accessibility and PWA behavior. The implementation uses one central set of CSS tokens and compatibility aliases so the existing interface remains framework-free.
+`DESIGN.md` is the contributor-facing design contract. It documents color, typography, spacing, motion, component states, accessibility, PWA behavior and the 14 selectable visual styles. The implementation uses embedded palette data and CSS tokens so the existing interface remains framework-free.
 
 ## Validation
 
-The deployment workflow runs `python3 scripts/validate.py`, checks dark/light token contrast, verifies required accessibility and PWA contracts, extracts inline JavaScript, and checks JavaScript syntax with Node.
+The deployment workflow runs `python3 scripts/validate.py`, checks every style's light/dark contrast, verifies required accessibility and PWA contracts, extracts executable inline JavaScript (excluding embedded JSON data), and checks JavaScript syntax with Node.
 
 Run the static project validator locally:
 
