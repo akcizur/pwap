@@ -214,11 +214,13 @@ else:
         fail(f"index.html: embedded style preset data is invalid: {error}")
         style_presets = {}
 
-expected_styles = {"neo-brutalist", "clean-slate", "caffeine", "ocean-breeze", "retro-arcade", "midnight-bloom", "candyland", "northern-lights", "vintage-paper", "sunset-horizon", "starry-night", "orange-diffusion", "monochrome-pro", "mono"}
+expected_styles = {"vercel", "neuromorph", "amoled", "layered", "github", "apple"}
 if set(style_presets) != expected_styles:
-    fail("Style gallery must contain exactly the 14 documented presets.")
-if 'data-style="neo-brutalist"' not in index_html or "const DEFAULT_STYLE = 'neo-brutalist';" not in index_html:
-    fail("The default style must be Neo Brutalist.")
+    fail("Style gallery must contain exactly six standardized design systems.")
+if 'data-style="vercel"' not in index_html or "const DEFAULT_STYLE = 'vercel';" not in index_html:
+    fail("The default style must be Vercel.")
+if "const normalizeStyle = (value) =>" not in index_html or "LEGACY_STYLE_MAP" not in index_html:
+    fail("Legacy appearance preferences must migrate to a supported design system.")
 
 for style_id, preset in style_presets.items():
     for token in ("name", "font", "mono", "radiusCard", "radiusControl", "light", "dark"):
@@ -251,6 +253,11 @@ if "data-style-select" not in index_html or "aria-pressed" not in index_html:
     fail("Style choices must be interactive and expose their selected state.")
 if "state.style = nextStyle" not in index_html or "style: state.style" not in index_html:
     fail("Selected style must be applied and saved locally.")
+if "state.style = normalizeStyle(latest.style)" not in index_html:
+    fail("Selected style must synchronize across tabs.")
+backup_export = index_html[index_html.find("const exportJSON"):index_html.find("const importJSON")]
+if "style: state.style" not in backup_export:
+    fail("JSON backup export must include the selected visual style.")
 if "preferences.style" not in index_html[index_html.find("const importJSON"):]:
     fail("Backup import must restore the selected visual style.")
 if "state.style = latest.style" not in index_html:
@@ -320,14 +327,14 @@ for asset in parser.assets:
         fail(f"Missing local HTML asset: {asset}")
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-if "workspace-v14" not in sw:
-    fail("Service-worker cache version was not bumped to workspace-v14.")
+if "workspace-v15" not in sw:
+    fail("Service-worker cache version was not bumped to workspace-v15.")
 for asset in ("./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"):
     if asset not in sw:
         fail(f"Service-worker core cache is missing {asset}.")
 
-if manifest.get("theme_color") != "#000000" or manifest.get("background_color") != "#000000":
-    fail("Manifest theme/background colors must match the default dark canvas.")
+if manifest.get("theme_color") != "#ffffff" or manifest.get("background_color") != "#ffffff":
+    fail("Manifest theme/background colors must match the default Vercel light canvas.")
 
 if errors:
     print("\n".join(f"ERROR: {item}" for item in errors))

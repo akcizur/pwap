@@ -23,13 +23,13 @@ A fast, bilingual (Czech / English) personal workspace for bookmarks, prompt tem
 - Explicit web search from the command palette with Google and DuckDuckGo (opens in a new tab).
 - Undo / redo for content changes (Ctrl/⌘ + Z, Ctrl/⌘ + Shift + Z).
 - Keyboard help (?), card navigation (J / K) and category switching (1 to 4).
-- Czech / English interface and a selectable visual-style gallery with 14 styles in light and dark modes.
+- Czech / English interface and a selectable visual-style gallery with six standardized systems in light and dark modes.
 - Full JSON backup and restore, including interface preferences.
 - Import validation, HTTP(S)-only external links and a 5 MB file-size limit.
 - Cross-tab synchronization for the same site origin.
 - Installable PWA with app shortcuts, offline app shell and update notification.
 - Responsive layout, 44px touch targets, iOS safe-area support, visible accent focus, reduced-motion support and a compact list / optional grid view.
-- Tokenized appearance system with 14 selectable visual styles, each with light and dark modes, native/system typography options and validated contrast.
+- Tokenized appearance system with six standardized visual systems, each with light and dark modes, native/system typography options and validated contrast.
 - Install offer shown only after the workspace contains at least two records; the offer can be dismissed locally.
 - Visual style selection is saved in local preferences and included in workspace backup/restore.
 
@@ -65,7 +65,7 @@ All workspace records stay in this browser's localStorage under workspace.v1. Th
 
 ## Design system
 
-`DESIGN.md` is the contributor-facing design contract. It documents color, typography, spacing, motion, component states, accessibility, PWA behavior and the 14 selectable visual styles. The implementation uses embedded palette data and CSS tokens so the existing interface remains framework-free.
+`DESIGN.md` is the contributor-facing design contract. It documents color, typography, spacing, motion, component states, accessibility, PWA behavior and the six standardized visual systems. The implementation uses embedded palette data and CSS tokens so the existing interface remains framework-free.
 
 ## Validation
 

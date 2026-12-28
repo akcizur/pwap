@@ -19,7 +19,7 @@ The design must not introduce a framework, build step, remote font, analytics, b
 
 ## Color tokens
 
-The canonical tokens live in the first `:root` and `[data-theme="light"]` blocks in `index.html`. Existing component variables are compatibility aliases only.
+The canonical semantic tokens are declared by each `:root[data-style]` palette block and its `[data-theme="dark"]` counterpart in `index.html`. Existing component variables are compatibility aliases only.
 
 | Token | Dark | Light | Role |
 |---|---|---|---|
@@ -110,27 +110,21 @@ Run `python3 scripts/validate.py` before merging. CI also extracts inline script
 This file is the contributor-facing design contract. Change the tokens here and in the central CSS block together; component styles should use tokens or the legacy aliases, not invent new theme colors.
 
 
-## Selectable visual styles
+## Standardized visual systems
 
-The appearance gallery is available from the palette button in the top bar. It contains 14 selectable styles, each with a light and dark palette:
+The gallery contains six design systems, each with light and dark modes and the same semantic token contract:
 
-- Neo Brutalist
-- Clean Slate
-- Caffeine
-- Ocean Breeze
-- Retro Arcade
-- Midnight Bloom
-- Candyland
-- Northern Lights
-- Vintage Paper
-- Sunset Horizon
-- Starry Night
-- Orange Diffusion
-- Monochrome Pro
-- Mono
+| System | Design language | Surface and elevation | Typography / shape |
+|---|---|---|---|
+| **Vercel** | Restrained monochrome, developer-first | Hairline borders, minimal shadows | System sans, compact 7–8px radii |
+| **Neuromorph** | Tactile soft UI | Paired highlights and recessed surfaces | System sans, 14–18px radii |
+| **AMOLED** | True-black OLED dark mode | Pure black canvas, near-black surfaces, no decorative shadows | System sans, compact 8–10px radii |
+| **Layered** | Structured elevation | Distinct canvas, surface, raised and overlay levels | System sans, 10–14px radii |
+| **GitHub** | Primer-inspired developer UI | Neutral borders, compact rows and restrained blue actions | System sans, 6px radii |
+| **Apple** | Native platform restraint | Soft translucent top bar and gentle elevation | Native system font stack, 12–16px radii |
 
-Each preset changes real interface tokens for surfaces, text, accent, borders, typography, radius and elevation. The gallery previews the currently selected light/dark mode. The default for a fresh workspace is **Neo Brutalist, light**. Existing stored light/dark preference is preserved when the gallery is introduced.
+Vercel is the default for new workspaces. All six systems share one token schema for canvas, surfaces, text ramp, one active accent, semantic danger, borders, shadows and control geometry. Components must not introduce their own palette or hard-coded theme colors.
 
-The active style is stored as the `style` preference under the existing `workspace.v1` key. Full backups export and restore this value. Older backups that do not contain a style continue to import using the default style. No user records are modified by a visual-style change.
+Both modes are checked for WCAG AA text and primary-action contrast (4.5:1) and focus-indicator contrast (3:1). Palette definitions are embedded as JSON in the static HTML and generate CSS variables. No remote fonts, frameworks, build step or runtime dependencies are introduced.
 
-Style palettes are embedded as JSON in the static HTML and validated in CI. Every light/dark preset is checked for 4.5:1 text and filled-action contrast and 3:1 focus-indicator contrast. The gallery introduces no external scripts, fonts, requests or runtime dependencies.
+The selected system is stored as the `style` preference under the existing `workspace.v1` key, exported with JSON backups and restored on import. Existing preferences from the previous gallery are mapped to the nearest supported system without changing user records.
