@@ -1464,12 +1464,12 @@ main.item-page-open > #emptyState { display: none !important; }
       return { score: 100 - idx, indices };
     }
 
-    // Fuzzy fallback is deliberately word-local. Matching characters spread
-    // across a complete sentence made unrelated records appear for short queries.
-    if (n.length < 3 || /\\s/u.test(n)) return null;
+    // Fuzzy fallback is word-local. A sentence-wide character subsequence
+    // caused unrelated records to appear for short queries.
+    if (n.length < 3 || /\s/u.test(n)) return null;
 
     let best = null;
-    const tokenPattern = /[\\p{L}\\p{N}]+/gu;
+    const tokenPattern = /[\p{L}\p{N}]+/gu;
     for (const token of h.matchAll(tokenPattern)) {
       let next = 0;
       const positions = [];
@@ -1490,7 +1490,7 @@ main.item-page-open > #emptyState { display: none !important; }
       if (!best || score > best.score) best = { score, indices };
     }
     return best;
-  };
+  };;
 
   const fuzzyHighlight = (query, text) => {
     if (!query) return escapeHtml(text);
