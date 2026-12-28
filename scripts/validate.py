@@ -146,11 +146,15 @@ for expected in ("palette.web.duckduckgo", "palette.web.google", "data-web-searc
         errors.append(f"Web search option is missing: {expected}")
 if "https://duckduckgo.com/?q=" not in index_html or "https://www.google.com/search?q=" not in index_html:
     errors.append("Web search provider URLs are missing.")
+if "const normalizeSearchText = (value) =>" not in index_html:
+    errors.append("Accent-insensitive search normalization is missing.")
+if ".normalize('NFD')" not in index_html or ".replace(/\\\\p{M}/gu, '')" not in index_html:
+    errors.append("Unicode diacritic folding is missing.")
 if "workspace.v1" not in index_html:
     errors.append("The established localStorage key is missing; existing user data may not migrate.")
 
 sw = (ROOT / "sw.js").read_text(encoding="utf-8")
-if "workspace-v11" not in sw:
+if "workspace-v12" not in sw:
     errors.append("Service-worker cache version was not bumped.")
 for asset in ("./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"):
     if asset not in sw:

@@ -1423,19 +1423,53 @@ main.item-page-open > #emptyState { display: none !important; }
   /* ============================================================
      FUZZY MATCH
      ============================================================ */
+  // Fold accents for matching while retaining offsets into the original text
+  // so fuzzyHighlight can still mark the correct visible characters.
+  const normalizeSearchText = (value) => {
+    const source = String(value ?? '');
+    let normalized = '';
+    const sourceIndexes = [];
+
+    for (let i = 0; i < source.length;) {
+      const point = source.codePointAt(i);
+      const character = String.fromCodePoint(point);
+      const folded = character
+        .toLocaleLowerCase()
+        .normalize('NFD')
+        .replace(/\\p{M}/gu, '');
+
+      for (let j = 0; j < folded.length; j++) {
+        normalized += folded[j];
+        sourceIndexes.push(i);
+      }
+      i += character.length;
+    }
+
+    return { normalized, sourceIndexes };
+  };
+
   const fuzzyMatch = (needle, haystack) => {
-    const n = needle.toLowerCase();
-    const h = haystack.toLowerCase();
+    const n = normalizeSearchText(needle).normalized;
+    const folded = normalizeSearchText(haystack);
+    const h = folded.normalized;
+    const sourceIndex = (index) => folded.sourceIndexes[index] ?? index;
+
     if (!n) return { score: 1, indices: [] };
+
     const idx = h.indexOf(n);
     if (idx !== -1) {
       const indices = [];
-      for (let i = 0; i < n.length; i++) indices.push(idx + i);
+      for (let i = 0; i < n.length; i++) indices.push(sourceIndex(idx + i));
       return { score: 100 - idx, indices };
     }
-    let ni = 0; const indices = [];
+
+    let ni = 0;
+    const indices = [];
     for (let i = 0; i < h.length && ni < n.length; i++) {
-      if (h[i] === n[ni]) { indices.push(i); ni++; }
+      if (h[i] === n[ni]) {
+        indices.push(sourceIndex(i));
+        ni++;
+      }
     }
     if (ni < n.length) return null;
     return { score: 10, indices };
